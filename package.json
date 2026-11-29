@@ -1,0 +1,23 @@
+{
+  "name": "ek-baar",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "infra",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint \"infra/{bin,lib}/**/*.ts\" \"backend/{src,test}/**/*.ts\" \"frontend/src/**/*.{ts,tsx}\" \"scripts/**/*.ts\"",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\""
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
+    "prettier": "^3.3.3"
+  }
+}

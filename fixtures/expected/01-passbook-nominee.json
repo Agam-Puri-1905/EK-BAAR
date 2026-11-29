@@ -1,0 +1,37 @@
+{
+  "docType": "bank_passbook",
+  "confidence": 0.94,
+  "language": "mixed",
+  "institution": {
+    "name": "Sahyadri Specimen Bank",
+    "branch": "Dadar West",
+    "ifsc": "SAHY0000101"
+  },
+  "holderNames": ["Ramesh Kumar Sharma"],
+  "identifierLast4": "4321",
+  "identifierKind": "account",
+  "nominee": {
+    "printed": "yes",
+    "name": "Sunita Sharma"
+  },
+  "jointHolders": "no",
+  "amounts": [
+    {
+      "label": "Closing Balance",
+      "value": 245000,
+      "currency": "INR"
+    }
+  ],
+  "dates": [
+    {
+      "label": "Passbook Updated",
+      "value": "2026-09-30"
+    }
+  ],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "SPECIMEN passbook with nominee printed"
+}

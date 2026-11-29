@@ -1,0 +1,26 @@
+{
+  "docType": "bank_passbook",
+  "confidence": 0.35,
+  "language": "mixed",
+  "institution": {
+    "name": "Sahyadri Specimen Bank",
+    "branch": "",
+    "ifsc": ""
+  },
+  "holderNames": [],
+  "identifierLast4": "",
+  "identifierKind": "account",
+  "nominee": {
+    "printed": "unclear",
+    "name": ""
+  },
+  "jointHolders": "unclear",
+  "amounts": [],
+  "dates": [],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "Photo is blurry and out of focus; please retake"
+}

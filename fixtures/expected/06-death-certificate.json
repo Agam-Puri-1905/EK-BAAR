@@ -1,0 +1,31 @@
+{
+  "docType": "death_certificate",
+  "confidence": 0.96,
+  "language": "mixed",
+  "institution": {
+    "name": "Municipal Specimen Registry",
+    "branch": "Ward G-North",
+    "ifsc": ""
+  },
+  "holderNames": ["Ramesh Kumar Sharma"],
+  "identifierLast4": "4412",
+  "identifierKind": "certificate",
+  "nominee": {
+    "printed": "no",
+    "name": ""
+  },
+  "jointHolders": "no",
+  "amounts": [],
+  "dates": [
+    {
+      "label": "Date of Death",
+      "value": "2026-10-15"
+    }
+  ],
+  "deathCertificate": {
+    "name": "Ramesh Kumar Sharma",
+    "dateOfDeath": "2026-10-15",
+    "registrationNo": "CRS-4412"
+  },
+  "notes": "SPECIMEN bilingual death certificate"
+}

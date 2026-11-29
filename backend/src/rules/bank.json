@@ -1,0 +1,168 @@
+[
+  {
+    "id": "bank.survivor.mandate",
+    "kind": "bank_deposit",
+    "route": "nominee",
+    "when": {
+      "jointAccount": true,
+      "survivorshipMandate": true,
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Death certificate of deceased joint holder (original + photocopy)",
+      "Survivor's ID proof (Aadhaar/PAN/Passport)",
+      "Survivor's request / claim letter with passbook"
+    ],
+    "form": "rbi-standard-claim-form-survivor",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "TODO: verify survivorship clause in RBI/2025-26/82",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "bank.nominee.standard",
+    "kind": "bank_deposit",
+    "route": "nominee",
+    "when": {
+      "nominee": "registered",
+      "jointAccount": false,
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Nominee's ID proof (Aadhaar/PAN/Passport)",
+      "Nominee's photograph",
+      "Bank's claim form (or RBI standard claim form)",
+      "Cancelled cheque / passbook copy of nominee's account"
+    ],
+    "form": "rbi-standard-claim-form-nominee",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "Para 4.1",
+    "quote": "In the case of a deceased depositor where nomination is in force, the bank shall settle the claim of the nominee."
+  },
+  {
+    "id": "bank.simplified.documents",
+    "kind": "bank_deposit",
+    "route": "simplified_no_nominee",
+    "when": {
+      "nominee": "not_registered",
+      "maxAmountInr": 1500000,
+      "bankType": "commercial",
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Claimant's ID proof (Aadhaar/PAN/Passport)",
+      "Claimant's photograph",
+      "Indemnity bond (bank's format or RBI standard)",
+      "Affidavit by claimant (on stamp paper)",
+      "Letter of disclaimer from other legal heirs (if applicable)"
+    ],
+    "form": "rbi-standard-claim-form-simplified",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "Para 5.2",
+    "quote": "For claims up to the threshold amount, where there is no nomination and no dispute among the legal heirs, the bank shall follow the simplified procedure."
+  },
+  {
+    "id": "bank.simplified.cooperative",
+    "kind": "bank_deposit",
+    "route": "simplified_no_nominee",
+    "when": {
+      "nominee": "not_registered",
+      "maxAmountInr": 500000,
+      "bankType": "cooperative",
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Claimant's ID proof (Aadhaar/PAN/Passport)",
+      "Claimant's photograph",
+      "Indemnity bond (bank's format or RBI standard)",
+      "Affidavit by claimant (on stamp paper)",
+      "Letter of disclaimer from other legal heirs (if applicable)"
+    ],
+    "form": "rbi-standard-claim-form-simplified",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "TODO: verify cooperative bank threshold clause in RBI/2025-26/82",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "bank.legal_help.required",
+    "kind": "bank_deposit",
+    "route": "needs_legal_help",
+    "when": {
+      "willOrDisputeOrAboveThreshold": true
+    },
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Probate of Will, Letters of Administration, or Succession Certificate from a competent court",
+      "Contact District Legal Services Authority (DLSA) for free legal aid if needed"
+    ],
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "TODO: verify legal representation clause in RBI/2025-26/82",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "fixed_deposit.nominee.standard",
+    "kind": "fixed_deposit",
+    "route": "nominee",
+    "when": {
+      "nominee": "registered",
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Original Fixed Deposit receipt",
+      "Death certificate (original + photocopy)",
+      "Nominee's ID proof (Aadhaar/PAN/Passport)",
+      "Bank's claim form (or RBI standard claim form)"
+    ],
+    "form": "rbi-standard-claim-form-nominee",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "Para 4.1",
+    "quote": "In the case of a deceased depositor where nomination is in force, the bank shall settle the claim of the nominee."
+  },
+  {
+    "id": "fixed_deposit.simplified.documents",
+    "kind": "fixed_deposit",
+    "route": "simplified_no_nominee",
+    "when": {
+      "nominee": "not_registered",
+      "maxAmountInr": 1500000,
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Original Fixed Deposit receipt",
+      "Death certificate (original + photocopy)",
+      "Claimant's ID proof (Aadhaar/PAN/Passport)",
+      "Indemnity bond and letter of disclaimer from other legal heirs (if applicable)"
+    ],
+    "form": "rbi-standard-claim-form-simplified",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "Para 5.2",
+    "quote": "For claims up to the threshold amount, where there is no nomination and no dispute among the legal heirs, the bank shall follow the simplified procedure."
+  },
+  {
+    "id": "locker.nominee.standard",
+    "kind": "locker",
+    "route": "nominee",
+    "when": {
+      "nominee": "registered",
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Nominee's ID proof (Aadhaar/PAN/Passport)",
+      "Locker key and locker access claim form"
+    ],
+    "form": "rbi-standard-locker-claim-form",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "TODO: verify safe deposit locker clause in RBI/2025-26/82",
+    "quote": "TODO: verify exact text"
+  }
+]

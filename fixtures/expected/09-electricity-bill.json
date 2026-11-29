@@ -1,0 +1,26 @@
+{
+  "docType": "unknown",
+  "confidence": 0.72,
+  "language": "en",
+  "institution": {
+    "name": "",
+    "branch": "",
+    "ifsc": ""
+  },
+  "holderNames": [],
+  "identifierLast4": "",
+  "identifierKind": "",
+  "nominee": {
+    "printed": "no",
+    "name": ""
+  },
+  "jointHolders": "no",
+  "amounts": [],
+  "dates": [],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "Not a listed financial or claim document"
+}

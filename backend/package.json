@@ -1,0 +1,30 @@
+{
+  "name": "@ek-baar/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/s3-request-presigner": "^3.600.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.600.0",
+    "@aws-sdk/client-polly": "^3.600.0",
+    "@aws-sdk/client-scheduler": "^3.600.0",
+    "@aws-sdk/client-sfn": "^3.600.0",
+    "zod": "^3.23.0",
+    "ulid": "^2.3.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0",
+    "typescript": "^5.4.0",
+    "esbuild": "^0.21.0",
+    "@types/node": "^20.14.0",
+    "@types/aws-lambda": "^8.10.140"
+  }
+}

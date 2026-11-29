@@ -1,0 +1,73 @@
+[
+  {
+    "id": "household.lpg.transfer",
+    "kind": "lpg",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Death certificate of registered LPG consumer",
+      "Subscription Voucher (SV) / Domestic Gas Consumer Card (DGCC book)",
+      "Legal heir/family member KYC and declaration at the local LPG distributor"
+    ],
+    "source_url": "https://www.mylpg.in/",
+    "clause": "TODO: verify LPG connection transfer/surrender guideline",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "household.electricity.transfer",
+    "kind": "electricity",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Death certificate of registered consumer",
+      "Latest paid electricity bill",
+      "Ownership / legal heir proof and applicant ID for name change at DISCOM"
+    ],
+    "source_url": "https://www.india.gov.in/",
+    "clause": "TODO: verify state electricity board name-transfer clause",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "household.ration_card.update",
+    "kind": "ration_card",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Death certificate of deceased family member",
+      "Existing Ration Card",
+      "Aadhaar cards of remaining family members at Food & Civil Supplies office"
+    ],
+    "source_url": "https://nfsa.gov.in/",
+    "clause": "TODO: verify NFSA / state PDS card modification clause",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "household.vehicle.transfer",
+    "kind": "vehicle",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Form 31 (Application for transfer of ownership on death of owner)",
+      "Death certificate of registered owner",
+      "Original Registration Certificate (RC), valid Insurance, and PUC certificate",
+      "Legal heir / succession proof and NOC from other legal heirs"
+    ],
+    "source_url": "https://parivahan.gov.in/",
+    "clause": "Rule 56, Central Motor Vehicles Rules, 1989",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "household.other.checklist",
+    "kind": "other",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Death certificate (original + photocopy)",
+      "Claimant ID proof (Aadhaar/PAN/Passport)",
+      "Contact the issuing institution for their deceased-claim procedure"
+    ],
+    "source_url": "https://www.india.gov.in/",
+    "clause": "TODO: verify institution-specific procedure",
+    "quote": "TODO: verify exact text"
+  }
+]

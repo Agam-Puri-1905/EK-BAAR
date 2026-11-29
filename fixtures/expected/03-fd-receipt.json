@@ -1,0 +1,37 @@
+{
+  "docType": "fd_receipt",
+  "confidence": 0.89,
+  "language": "en",
+  "institution": {
+    "name": "Sahyadri Specimen Bank",
+    "branch": "Dadar West",
+    "ifsc": "SAHY0000101"
+  },
+  "holderNames": ["Ramesh Kumar Sharma"],
+  "identifierLast4": "2109",
+  "identifierKind": "account",
+  "nominee": {
+    "printed": "no",
+    "name": ""
+  },
+  "jointHolders": "no",
+  "amounts": [
+    {
+      "label": "Principal",
+      "value": 350000,
+      "currency": "INR"
+    }
+  ],
+  "dates": [
+    {
+      "label": "Maturity Date",
+      "value": "2027-03-15"
+    }
+  ],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "SPECIMEN fixed deposit receipt"
+}

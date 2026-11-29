@@ -1,0 +1,65 @@
+[
+  {
+    "id": "insurance.life.death",
+    "kind": "life_insurance",
+    "route": "nominee",
+    "when": {
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Original policy bond",
+      "Certified copy of Death Certificate",
+      "Insurer death claim form (e.g. LIC Claim Form A — Form No. 3783 / 3783-A)",
+      "NEFT mandate form with cancelled cheque or passbook copy",
+      "Claimant's KYC (Aadhaar / PAN / Passport)"
+    ],
+    "form": "insurer-death-claim-cover",
+    "source_url": "https://licindia.in/",
+    "clause": "Policy Servicing — Death Claim Requirements",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "pension.authority.checklist",
+    "kind": "pension",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Death certificate of pensioner",
+      "Pension Payment Order (PPO) copy",
+      "Family pension application and spouse/dependent KYC",
+      "Bank passbook copy for family pension credit"
+    ],
+    "source_url": "https://pensionersportal.gov.in/",
+    "clause": "TODO: verify family pension disbursement rule",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "mutual_fund.amc.checklist",
+    "kind": "mutual_fund",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Mutual fund transmission request form (to respective AMC / RTA)",
+      "Death certificate (notarized/attested copy)",
+      "Nominee/claimant KYC and bank account proof"
+    ],
+    "source_url": "https://www.amfiindia.com/",
+    "clause": "TODO: verify AMFI transmission circular clause",
+    "quote": "TODO: verify exact text"
+  },
+  {
+    "id": "shares.depository.checklist",
+    "kind": "shares",
+    "route": "checklist_only",
+    "when": {},
+    "documents": [
+      "Depository Transmission Request Form (TRF) submitted to DP (NSDL/CDSL)",
+      "Death certificate (notarized copy)",
+      "Claimant Client Master Report (CMR) and KYC"
+    ],
+    "source_url": "https://nsdl.co.in/",
+    "clause": "TODO: verify SEBI/NSDL transmission guidelines clause",
+    "quote": "TODO: verify exact text"
+  }
+]

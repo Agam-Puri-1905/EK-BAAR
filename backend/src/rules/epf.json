@@ -1,0 +1,22 @@
+[
+  {
+    "id": "epf.death.composite",
+    "kind": "epf",
+    "route": "nominee",
+    "when": {
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Composite Claim Form in Death Cases (Form 20 for PF, Form 10-D for EPS pension, Form 5-IF for EDLI insurance)",
+      "Death certificate of the member",
+      "Aadhaar and identity proof of claimant/nominee",
+      "Cancelled cheque or bank passbook copy of claimant's account (and pension account)",
+      "Guardianship certificate (if claimant/nominee is a minor)"
+    ],
+    "form": "epfo-composite-claim-death",
+    "source_url": "https://www.epfindia.gov.in/site_docs/PDFs/Downloads_PDFs/Form_CCF_death.pdf",
+    "clause": "Composite Claim Form (Death Cases)",
+    "quote": "TODO: verify exact text"
+  }
+]

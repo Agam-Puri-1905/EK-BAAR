@@ -1,0 +1,32 @@
+{
+  "docType": "bank_passbook",
+  "confidence": 0.92,
+  "language": "en",
+  "institution": {
+    "name": "Sahyadri Specimen Bank",
+    "branch": "Andheri East",
+    "ifsc": "SAHY0000205"
+  },
+  "holderNames": ["Ramesh Kumar Sharma", "Sunita Sharma"],
+  "identifierLast4": "8765",
+  "identifierKind": "account",
+  "nominee": {
+    "printed": "no",
+    "name": ""
+  },
+  "jointHolders": "yes",
+  "amounts": [
+    {
+      "label": "Closing Balance",
+      "value": 410000,
+      "currency": "INR"
+    }
+  ],
+  "dates": [],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "Joint account mandate: Either or Survivor"
+}

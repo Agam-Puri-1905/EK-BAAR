@@ -1,0 +1,26 @@
+{
+  "docType": "ration_card",
+  "confidence": 0.88,
+  "language": "hi",
+  "institution": {
+    "name": "Food & Civil Supplies Specimen Dept",
+    "branch": "Mumbai",
+    "ifsc": ""
+  },
+  "holderNames": ["Ramesh Kumar Sharma", "Sunita Sharma"],
+  "identifierLast4": "1122",
+  "identifierKind": "card",
+  "nominee": {
+    "printed": "no",
+    "name": ""
+  },
+  "jointHolders": "no",
+  "amounts": [],
+  "dates": [],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "SPECIMEN household ration card"
+}

@@ -1,0 +1,12 @@
+{
+  "settlementDays": 15,
+  "overdueTriggerDays": 16,
+  "bankReplyDays": 30,
+  "ombudsmanWindowDays": 90,
+  "portalUrl": "https://cms.rbi.org.in",
+  "directionsSourceUrl": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+  "directionsClause": "RBI (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025 (RBI/2025-26/82)",
+  "ombudsmanSourceUrl": "https://cms.rbi.org.in",
+  "ombudsmanClause": "Reserve Bank - Integrated Ombudsman Scheme (30-day bank reply timeline, 90-day filing window)",
+  "compensationRate": "Bank Rate + 4% per annum"
+}

@@ -1,0 +1,37 @@
+{
+  "docType": "lic_bond",
+  "confidence": 0.91,
+  "language": "mixed",
+  "institution": {
+    "name": "Bharatiya Jeevan Specimen Corp",
+    "branch": "Mumbai Div I",
+    "ifsc": ""
+  },
+  "holderNames": ["Ramesh Kumar Sharma"],
+  "identifierLast4": "6543",
+  "identifierKind": "policy",
+  "nominee": {
+    "printed": "yes",
+    "name": "Sunita Sharma"
+  },
+  "jointHolders": "no",
+  "amounts": [
+    {
+      "label": "Sum Assured",
+      "value": 500000,
+      "currency": "INR"
+    }
+  ],
+  "dates": [
+    {
+      "label": "Commencement Date",
+      "value": "2018-04-01"
+    }
+  ],
+  "deathCertificate": {
+    "name": "",
+    "dateOfDeath": "",
+    "registrationNo": ""
+  },
+  "notes": "SPECIMEN life insurance bond"
+}

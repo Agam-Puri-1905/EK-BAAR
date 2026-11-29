@@ -1,0 +1,101 @@
+import type { ReactNode } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { logout } from '../auth';
+import LanguageToggle from './LanguageToggle';
+
+interface LayoutProps {
+  children: ReactNode;
+  hideDisclaimer?: boolean;
+}
+
+export default function Layout({ children, hideDisclaimer = false }: LayoutProps) {
+  const { t } = useTranslation();
+  const { id: caseId } = useParams<{ id: string }>();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isInCase = Boolean(caseId);
+  const showSignOut = location.pathname !== '/' && location.pathname !== '/auth';
+
+  const handleSignOut = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const navItems = caseId
+    ? [
+        { to: `/case/${caseId}/upload`, label: t('nav.scan') },
+        { to: `/case/${caseId}/review`, label: t('nav.review') },
+        { to: `/case/${caseId}/map`, label: t('nav.map') },
+        { to: `/case/${caseId}/tracker`, label: t('nav.tracker') },
+      ]
+    : [];
+
+  return (
+    <div className="min-h-screen bg-bg text-text flex flex-col">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
+          <Link
+            to={isInCase ? '/case/new' : '/'}
+            className="flex items-center gap-2.5 min-h-[44px]"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-white">
+              एक
+            </span>
+            <span className="text-base font-semibold tracking-tight text-primary">
+              {t('app.name')}
+            </span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            {showSignOut && (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="min-h-[44px] rounded-lg px-2.5 text-xs font-medium text-muted hover:text-text active:scale-[0.97] transition-transform duration-100"
+              >
+                {t('nav.signOut')}
+              </button>
+            )}
+            <LanguageToggle />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-28 pt-5 screen-enter">
+        {children}
+
+        {!hideDisclaimer && (
+          <p className="mt-8 rounded-xl border border-border bg-card-bg p-4 text-xs leading-relaxed text-muted">
+            {t('app.disclaimer')}
+          </p>
+        )}
+      </main>
+
+      {isInCase && (
+        <nav
+          aria-label="Case navigation"
+          className="fixed bottom-0 left-0 right-0 z-20 border-t border-border bg-card-bg/95 backdrop-blur-sm"
+        >
+          <div className="mx-auto grid max-w-2xl grid-cols-4 gap-1 px-2 py-1.5">
+            {navItems.map((item) => {
+              const active = location.pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`flex min-h-[48px] items-center justify-center rounded-lg px-2 text-center text-sm font-medium transition-colors duration-150 active:scale-[0.97] ${
+                    active ? 'bg-primary text-white' : 'text-text hover:bg-bg'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}
