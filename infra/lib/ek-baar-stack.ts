@@ -179,7 +179,7 @@ export class EkBaarStack extends cdk.Stack {
       return new NodejsFunction(this, fnId, {
         entry: path.join(handlersDir, handlerFile),
         handler: 'handler',
-        runtime: lambda.Runtime.NODEJS_20_X,
+        runtime: lambda.Runtime.NODEJS_24_X,
         architecture: lambda.Architecture.ARM_64,
         memorySize: 256,
         timeout: cdk.Duration.seconds(timeoutSeconds),
@@ -325,7 +325,7 @@ export class EkBaarStack extends cdk.Stack {
       functionName: timerEscalateFnName,
       entry: path.join(handlersDir, 'timer-escalate.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
