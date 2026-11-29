@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { logout } from '../auth';
+import { logout, isAuthenticated } from '../auth';
 import LanguageToggle from './LanguageToggle';
 
 interface LayoutProps {
@@ -16,10 +16,17 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
   const navigate = useNavigate();
 
   const isInCase = Boolean(caseId);
-  const showSignOut = location.pathname !== '/' && location.pathname !== '/auth';
+  const [authed, setAuthed] = useState(false);
+
+  useEffect(() => {
+    void isAuthenticated().then(setAuthed);
+  }, [location.pathname]);
+
+  const showSignOut = authed && location.pathname !== '/auth';
 
   const handleSignOut = async () => {
     await logout();
+    setAuthed(false);
     navigate('/');
   };
 
@@ -53,7 +60,7 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="min-h-[44px] rounded-lg px-2.5 text-xs font-medium text-muted hover:text-text active:scale-[0.97] transition-transform duration-100"
+                className="min-h-[44px] rounded-lg border border-border px-3 text-sm font-medium text-text hover:bg-card-bg active:scale-[0.97] transition-transform duration-100"
               >
                 {t('nav.signOut')}
               </button>
