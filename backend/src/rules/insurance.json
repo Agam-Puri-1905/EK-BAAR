@@ -4,20 +4,22 @@
     "kind": "life_insurance",
     "route": "nominee",
     "when": {
+      "nominee": "registered",
       "will": false,
       "dispute": false
     },
     "documents": [
-      "Original policy bond",
-      "Certified copy of Death Certificate",
-      "Insurer death claim form (e.g. LIC Claim Form A — Form No. 3783 / 3783-A)",
-      "NEFT mandate form with cancelled cheque or passbook copy",
-      "Claimant's KYC (Aadhaar / PAN / Passport)"
+      "LIC Claim Form A — Claimant's Statement (Form No. 3783)",
+      "Certified extract from the Death Register",
+      "Documentary proof of age, if age is not admitted",
+      "Evidence of title to the deceased's estate if the policy is not nominated, assigned, or issued under the M.W.P. Act",
+      "Original policy document",
+      "If death occurs within three years from the date of risk or revival/reinstatement, contact the servicing branch for additional requirements"
     ],
-    "form": "insurer-death-claim-cover",
-    "source_url": "https://licindia.in/",
-    "clause": "Policy Servicing — Death Claim Requirements",
-    "quote": "TODO: verify exact text"
+    "form": "LIC Claim Form A — Form No. 3783",
+    "source_url": "https://licindia.in/claims-settlement-requirements",
+    "clause": "Claims Settlement Requirements — Death Claims",
+    "quote": "On receipt of intimation of death of the Life Assured, the Branch Office calls for the following requirements:"
   },
   {
     "id": "pension.authority.checklist",
