@@ -7,7 +7,6 @@ import ProgressPulseBar from '../components/ProgressPulseBar';
 export default function FindWhatMissing() {
   const { id: caseId = '' } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const [searchResults, setSearchResults] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
