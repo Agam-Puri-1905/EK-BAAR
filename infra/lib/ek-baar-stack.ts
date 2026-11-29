@@ -179,7 +179,7 @@ export class EkBaarStack extends cdk.Stack {
       return new NodejsFunction(this, fnId, {
         entry: path.join(handlersDir, handlerFile),
         handler: 'handler',
-        runtime: lambda.Runtime.NODEJS_24_X,
+        runtime: lambda.Runtime.NODEJS_20_X,
         architecture: lambda.Architecture.ARM_64,
         memorySize: 256,
         timeout: cdk.Duration.seconds(timeoutSeconds),
@@ -327,7 +327,7 @@ export class EkBaarStack extends cdk.Stack {
       functionName: timerEscalateFnName,
       entry: path.join(handlersDir, 'timer-escalate.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_20_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: cdk.Duration.seconds(30),
@@ -416,7 +416,7 @@ export class EkBaarStack extends cdk.Stack {
       new iam.PolicyStatement({
         actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
         resources: [
-          `arn:${this.partition}:bedrock:${this.region}:${this.account}:foundation-model/amazon.nova-lite-v1:0`,
+          `arn:${this.partition}:bedrock:${this.region}::foundation-model/amazon.nova-lite-v1:0`,
           `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/*`,
         ],
       }),
