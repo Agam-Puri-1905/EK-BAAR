@@ -96,11 +96,11 @@ export type ExtractOutcome =
     };
 
 let bedrockClient = new BedrockRuntimeClient({
-  region: process.env.BEDROCK_REGION ?? process.env.AWS_REGION ?? 'ap-south-1',
+  region: process.env.BEDROCK_REGION ?? process.env.AWS_REGION ?? 'ap-southeast-2',
 });
 
 let s3Client = new S3Client({
-  region: process.env.AWS_REGION ?? 'ap-south-1',
+  region: process.env.AWS_REGION ?? 'ap-southeast-2',
 });
 
 export function setBedrockClient(client: BedrockRuntimeClient): void {

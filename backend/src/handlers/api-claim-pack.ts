@@ -8,7 +8,7 @@ import { determineRoute, getRulesByIds } from '../lib/rules';
 
 const PACK_URL_TTL_SECONDS = 600; // 10 minutes per spec
 
-let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-south-1' });
+let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-southeast-2' });
 let presignGetUrl = (client: S3Client, command: GetObjectCommand, expiresIn: number) =>
   getSignedUrl(client, command, { expiresIn });
 

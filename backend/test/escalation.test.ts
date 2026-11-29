@@ -143,7 +143,7 @@ describe('EventBridge scheduler, timer-escalate, /escalation, and /demo/time-tra
 
     process.env.SCHEDULER_GROUP = 'ek-baar-escalations';
     process.env.TIMER_ESCALATE_ARN =
-      'arn:aws:lambda:ap-south-1:123456789012:function:ek-baar-timer-escalate';
+      'arn:aws:lambda:ap-southeast-2:123456789012:function:ek-baar-timer-escalate';
     process.env.SCHEDULER_ROLE_ARN = 'arn:aws:iam::123456789012:role/SchedulerInvokeRole';
     delete process.env.DEMO_MODE;
 

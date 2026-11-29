@@ -60,7 +60,7 @@ A free, serverless web app that helps families after a death. The family photogr
 |---|------|
 | 1 | Read `SPEC.md` before every task. |
 | 2 | Build **only** what the current task asks. |
-| 3 | **Stack:** TypeScript everywhere. React + Vite + Tailwind frontend. Node 20 Lambdas. AWS CDK v2. Region `ap-south-1`. |
+| 3 | **Stack:** TypeScript everywhere. React + Vite + Tailwind frontend. Node 20 Lambdas. AWS CDK v2. Region `ap-southeast-2`. |
 | 4 | **Serverless only.** No EC2, no NAT Gateway, no OpenSearch, no RDS. |
 | 5 | **Never store full identifiers.** No full account/policy/PAN/Aadhaar numbers anywhere — last 4 digits only. Enforce via `lib/mask.ts`. |
 | 6 | **Uploaded images:** S3 with 24-hour lifecycle delete and KMS encryption. |
@@ -125,7 +125,7 @@ A free, serverless web app that helps families after a death. The family photogr
 | Timers | EventBridge Scheduler | Deadline tracking, escalation triggers |
 | PDFs | pdf-lib (in Lambda) | Claim pack and complaint generation |
 | IaC | AWS CDK v2 (TypeScript) | All infrastructure as code |
-| Region | `ap-south-1` (Mumbai) | Data residency |
+| Region | `ap-southeast-2` (Sydney) | Data hosted in Australia |
 
 ---
 
@@ -846,7 +846,7 @@ Execute these steps in order. Each step should result in a working, deployable s
 > - Step Function (Standard) for document processing pipeline (extract → merge → route)
 > - EventBridge Scheduler group `ek-baar-escalations`
 > - IAM roles with least-privilege policies
-> - All in `ap-south-1`
+> - All in `ap-southeast-2`
 >
 > Export: API URL, CloudFront URL, Cognito User Pool ID, Cognito Client ID.
 > Commit: "feat: CDK stack with all AWS resources"
@@ -1133,7 +1133,7 @@ Every one of these must pass before the project is considered complete.
 | 13 | Listen button on screens 4, 5, 7 | Plays Hindi audio (Polly `hi-IN`) when language is Hindi |
 | 14 | User B tries to access user A's case | Returns HTTP 403 Forbidden |
 | 15 | DELETE `/cases/:id` | Removes all items (CASE#, DOC#, ASSET#, EVT#) and S3 files |
-| 16 | `cdk deploy` succeeds | Stack deploys without errors to `ap-south-1` |
+| 16 | `cdk deploy` succeeds | Stack deploys without errors to `ap-southeast-2` |
 
 ---
 

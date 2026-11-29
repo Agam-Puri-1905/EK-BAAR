@@ -4,7 +4,7 @@ import { assertCaseOwnership, getCallerSub, HttpError, type AuthedApiEvent } fro
 import { casePK, putEvent } from '../lib/db';
 import { handleError, jsonResponse } from '../lib/http';
 
-let sfnClient = new SFNClient({ region: process.env.AWS_REGION ?? 'ap-south-1' });
+let sfnClient = new SFNClient({ region: process.env.AWS_REGION ?? 'ap-southeast-2' });
 
 export function setSfnClient(client: SFNClient): void {
   sfnClient = client;

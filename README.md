@@ -71,7 +71,7 @@ Free. Serverless. Designed as public infrastructure.
 
 ## Architecture
 
-Fully serverless on AWS, `ap-south-1` (Mumbai), single CDK stack.
+Fully serverless on AWS, `ap-southeast-2` (Sydney), single CDK stack.
 
 ```mermaid
 flowchart TB
@@ -383,7 +383,7 @@ AWS Console → Billing → Budgets → Create Budget
 ### 3. Enable Bedrock Model Access
 
 ```
-AWS Console → Amazon Bedrock → Model access → ap-south-1 (Mumbai)
+AWS Console → Amazon Bedrock → Model access → ap-southeast-2 (Sydney)
   → Request access to: Amazon Nova Lite, Amazon Nova Pro
 ```
 
@@ -392,7 +392,7 @@ Access is usually granted within minutes.
 ### 4. Bootstrap CDK
 
 ```bash
-npx cdk bootstrap aws://ACCOUNT_ID/ap-south-1
+npx cdk bootstrap aws://ACCOUNT_ID/ap-southeast-2
 ```
 
 ### 5. Deploy
@@ -505,7 +505,7 @@ Typography: `Inter` for UI, system fallbacks. Large touch targets (min 48px). Hi
 | **Round 1 deadline** | 30 November 2026 |
 | **Submission** | Live URL + public repo + demo video (< 3 min) + idea brief + build summary |
 | **Constraint** | AWS Free Tier only |
-| **Region** | `ap-south-1` (Mumbai) |
+| **Region** | `ap-southeast-2` (Sydney) |
 
 ---
 

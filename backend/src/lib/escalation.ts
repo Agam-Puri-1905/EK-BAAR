@@ -31,7 +31,7 @@ export function getEscalationConfig(): EscalationConfig {
 }
 
 let schedulerClient = new SchedulerClient({
-  region: process.env.AWS_REGION ?? 'ap-south-1',
+  region: process.env.AWS_REGION ?? 'ap-southeast-2',
 });
 
 export function setSchedulerClient(client: SchedulerClient): void {

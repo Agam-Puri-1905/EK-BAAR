@@ -21,7 +21,7 @@ const MAX_DOCS_PER_CASE = 25;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const UPLOAD_URL_TTL_SECONDS = 300;
 
-let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-south-1' });
+let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-southeast-2' });
 let presignUrl = (client: S3Client, command: PutObjectCommand, expiresIn: number) =>
   getSignedUrl(client, command, { expiresIn });
 
