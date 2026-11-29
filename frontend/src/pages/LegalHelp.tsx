@@ -1,6 +1,17 @@
+import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
+import ProgressPulseBar from '../components/ProgressPulseBar';
+import { useTranslation } from 'react-i18next';
 
 export default function LegalHelp() {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // TODO: integrate real case loading; for now hide after mount
+    setLoading(false);
+  }, []);
+
   return (
     <Layout>
       <div className="max-w-2xl mx-auto mt-16 px-4">
@@ -10,6 +21,7 @@ export default function LegalHelp() {
           provides referrals to free legal-aid services, district legal services authorities, and
           guidance on next steps.
         </p>
+        {loading && <ProgressPulseBar label={t('common.loading')} />}
       </div>
     </Layout>
   );

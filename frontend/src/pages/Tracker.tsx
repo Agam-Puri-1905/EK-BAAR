@@ -1,6 +1,16 @@
+import { useEffect, useState } from 'react';
 import Layout from '../components/Layout';
+import ProgressPulseBar from '../components/ProgressPulseBar';
 
 export default function Tracker() {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // TODO: integrate real case loading; for now just hide after mount
+    setLoading(false);
+  }, []);
+
   return (
     <Layout>
       <div className="max-w-2xl mx-auto mt-16 px-4">
@@ -10,6 +20,7 @@ export default function Tracker() {
           overdue, or escalated. Generate bank complaint and RBI Ombudsman drafts for delayed
           claims.
         </p>
+        {loading && <ProgressPulseBar label={t('common.loading')} />}
       </div>
     </Layout>
   );

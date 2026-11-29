@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
+import ProgressPulseBar from '../components/ProgressPulseBar';
 
 export default function FindWhatMissing() {
   const { id: caseId = '' } = useParams<{ id: string }>();
@@ -12,8 +13,9 @@ export default function FindWhatMissing() {
   useEffect(() => {
     if (!caseId) return;
     // TODO: integrate with RBI UDGAM, IEPF, insurer unclaimed pages
-    // For now, just mark loading done
-    setLoading(false);
+    // For now, simulate fetch delay then hide loading
+    const timer = setTimeout(() => setLoading(false), 1500);
+    return () => clearTimeout(timer);
   }, [caseId]);
 
   if (loading) {
