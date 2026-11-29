@@ -120,7 +120,7 @@ function makeEvent(params: {
     requestContext: {
       accountId: '123456789012',
       apiId: 'test-api',
-      domainName: 'test.execute-api.ap-south-1.amazonaws.com',
+      domainName: 'test.execute-api.ap-southeast-2.amazonaws.com',
       domainPrefix: 'test',
       http: {
         method: params.method,
@@ -174,7 +174,7 @@ describe('API ownership, auth, and validation', () => {
     setCasesS3(mockS3);
     setDocsS3(mockS3);
     setPresigner(async (_client, command, expiresIn) => {
-      return `https://s3.ap-south-1.amazonaws.com/${command.input.Bucket}/${command.input.Key}?expires=${expiresIn}`;
+      return `https://s3.ap-southeast-2.amazonaws.com/${command.input.Bucket}/${command.input.Key}?expires=${expiresIn}`;
     });
   });
 

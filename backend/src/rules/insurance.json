@@ -4,35 +4,49 @@
     "kind": "life_insurance",
     "route": "nominee",
     "when": {
+      "nominee": "registered",
       "will": false,
       "dispute": false
     },
     "documents": [
-      "Original policy bond",
-      "Certified copy of Death Certificate",
-      "Insurer death claim form (e.g. LIC Claim Form A — Form No. 3783 / 3783-A)",
-      "NEFT mandate form with cancelled cheque or passbook copy",
-      "Claimant's KYC (Aadhaar / PAN / Passport)"
+      "LIC Claim Form A — Claimant's Statement (Form No. 3783)",
+      "Certified extract from the Death Register",
+      "Documentary proof of age, if age is not admitted",
+      "Evidence of title to the deceased's estate if the policy is not nominated, assigned, or issued under the M.W.P. Act",
+      "Original policy document",
+      "If death occurs within three years from the date of risk or revival/reinstatement, contact the servicing branch for additional requirements"
     ],
-    "form": "insurer-death-claim-cover",
-    "source_url": "https://licindia.in/",
-    "clause": "Policy Servicing — Death Claim Requirements",
-    "quote": "TODO: verify exact text"
+    "form": "LIC Claim Form A — Form No. 3783",
+    "source_url": "https://licindia.in/claims-settlement-requirements",
+    "clause": "Claims Settlement Requirements — Death Claims",
+    "quote": "On receipt of intimation of death of the Life Assured, the Branch Office calls for the following requirements:"
   },
   {
     "id": "pension.authority.checklist",
     "kind": "pension",
     "route": "checklist_only",
-    "when": {},
+    "when": {
+      "pensionAuthority": "central_government"
+    },
     "documents": [
-      "Death certificate of pensioner",
-      "Pension Payment Order (PPO) copy",
-      "Family pension application and spouse/dependent KYC",
-      "Bank passbook copy for family pension credit"
+      "Form 14 application for family pension under Rules 77(3) and 81(2)",
+      "Bank account number, bank/branch name and BSR code for pension credit; PAN and Aadhaar number if available",
+      "Two claimant specimen signatures, or permitted thumb/finger impressions, attested by a Gazetted Government servant",
+      "Two attested passport-size photographs of the claimant and two attested slips showing height and personal identification marks",
+      "Family details in Form 3",
+      "Children's age certificates, if applicable",
+      "Undertaking to refund any excess payment made by the pension disbursing bank",
+      "If a guardian/nominee applies: applicable attested specimen signature or impressions, two attested photographs, descriptive roll, and proof of permanent address",
+      "Copy of PPO of the previous pensioner/family pensioner",
+      "Copy of the death certificate of the deceased employee/pensioner or previous family pensioner, if applicable",
+      "Document regarding the ineligibility of the previous family pensioner, if applicable",
+      "This Form 14 checklist is for Central Government family-pension claims; confirm requirements directly with other pension authorities",
+      "If the spouse held a joint account with the deceased pensioner, do not use Form 14; submit an application on plain paper to the Pension Disbursing Authority"
     ],
-    "source_url": "https://pensionersportal.gov.in/",
-    "clause": "TODO: verify family pension disbursement rule",
-    "quote": "TODO: verify exact text"
+    "form": "Pensioners' Portal Form 14",
+    "source_url": "https://pensionersportal.gov.in/Forms/Applicationforms/FORM14.pdf",
+    "clause": "Form 14 (Rules 77(3) and 81(2)), including its document checklist and note",
+    "quote": "Form 14 is not to be filled if the spouse had a joint account with the deceased pensioner."
   },
   {
     "id": "mutual_fund.amc.checklist",
@@ -40,13 +54,21 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Mutual fund transmission request form (to respective AMC / RTA)",
-      "Death certificate (notarized/attested copy)",
-      "Nominee/claimant KYC and bank account proof"
+      "Original transmission request form, duly filled and signed in the format for the applicable claim category",
+      "Verifiable death certificate of the deceased unitholder",
+      "Copy of the statement of account, if available, or original security certificate where applicable",
+      "Nomination form or nomination opt-out form",
+      "FATCA-CRS declaration in the prescribed format, wherever applicable",
+      "Claimant signature attestation as specified in the AMFI matrix",
+      "If the claimant is a minor: accepted age/birth document and guardian KYC",
+      "For QTP claims only: relationship proof where applicable and the transmission request form-cum-undertaking",
+      "For simplified claims: notarised indemnity bond and affidavit-cum-NOC from legal heirs, or an eligible family settlement deed; court-issued documents may remove specified requirements",
+      "For claims above the simplified threshold: consult the current AMFI matrix for the applicable affidavit-cum-NOC and succession-document requirements"
     ],
-    "source_url": "https://www.amfiindia.com/",
-    "clause": "TODO: verify AMFI transmission circular clause",
-    "quote": "TODO: verify exact text"
+    "form": "Applicable AMFI transmission request form",
+    "source_url": "https://www.amfiindia.com/uploads/Transmission_Documents_Matrix_Ready_Reckoner_August_2026_54e365eae9.pdf",
+    "clause": "Annexure B, common documents and category-specific requirements, Transmission Documents Matrix — Ready Reckoner (August 2026)",
+    "quote": "Common documents (mandatory in all cases)"
   },
   {
     "id": "shares.depository.checklist",
@@ -54,12 +76,16 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Depository Transmission Request Form (TRF) submitted to DP (NSDL/CDSL)",
-      "Death certificate (notarized copy)",
-      "Claimant Client Master Report (CMR) and KYC"
+      "For a nominee claim: transmission request form (Annexure 3), latest nominee Client Master List (CML), verifiable death certificate, and original security certificate or statement of account as applicable",
+      "For a no-nomination claim: claimant transmission request form (Annexure 2 for QTP or Annexure 3 otherwise), latest claimant CML, verifiable death certificate, and original security certificate or statement of account as applicable",
+      "For a minor claimant: accepted age/birth document and guardian KYC",
+      "For QTP claims: relationship proof for an eligible immediate relative and the transmission request form-cum-undertaking",
+      "For simplified claims: notarised indemnity bond and affidavit-cum-NOC from legal heirs, or an eligible family settlement deed; specified court documents may remove these requirements",
+      "For claims above the simplified threshold: affidavit-cum-NOC and one applicable succession document route specified by SEBI; consult a legal professional about the route"
     ],
-    "source_url": "https://nsdl.co.in/",
-    "clause": "TODO: verify SEBI/NSDL transmission guidelines clause",
-    "quote": "TODO: verify exact text"
+    "form": "SEBI Annexure 2 or Annexure 3 transmission request form, as applicable",
+    "source_url": "https://www.sebi.gov.in/legal/circulars/jul-2026/ease-of-doing-investment-and-ease-of-doing-business-simplification-and-standardisation-of-the-framework-for-transmission-of-securities_103030.html",
+    "clause": "Sections 4.1.2 and 4.2.1–4.2.2.3; Annexure 1 documentation grid",
+    "quote": "The nominee(s) shall be informed about the procedure to be followed for the claim on receipt of intimation of death of the security holder(s)."
   }
 ]

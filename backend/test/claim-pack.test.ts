@@ -96,7 +96,7 @@ describe('buildClaimPackPdf and POST /cases/{caseId}/assets/{assetId}/pack', () 
     } as unknown as S3Client);
 
     setPresigner(async (_client, command, expiresIn) => {
-      return `https://s3.ap-south-1.amazonaws.com/${command.input.Bucket}/${command.input.Key}?X-Amz-Expires=${expiresIn}`;
+      return `https://s3.ap-southeast-2.amazonaws.com/${command.input.Bucket}/${command.input.Key}?X-Amz-Expires=${expiresIn}`;
     });
   });
 

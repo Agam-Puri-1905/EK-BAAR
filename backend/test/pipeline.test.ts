@@ -107,7 +107,7 @@ describe('Step Functions analysis pipeline and /analyse API', () => {
     setDdbClient(createInMemoryDdb(store));
     process.env.DOCUMENTS_BUCKET = 'ek-baar-uploads';
     process.env.STATE_MACHINE_ARN =
-      'arn:aws:states:ap-south-1:123456789012:stateMachine:ek-baar-analyse';
+      'arn:aws:states:ap-southeast-2:123456789012:stateMachine:ek-baar-analyse';
   });
 
   it('runs all 6 pipeline stages: extracts, masks, merges duplicate institution+last4, routes, and summarizes', async () => {

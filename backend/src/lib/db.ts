@@ -16,7 +16,7 @@ const TABLE_NAME = process.env.TABLE_NAME ?? 'EkBaar';
 const CASE_TTL_DAYS = 180;
 
 const rawClient = new DynamoDBClient({
-  region: process.env.AWS_REGION ?? 'ap-south-1',
+  region: process.env.AWS_REGION ?? 'ap-southeast-2',
 });
 
 let ddbClient = DynamoDBDocumentClient.from(rawClient, {

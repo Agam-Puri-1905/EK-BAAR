@@ -181,7 +181,7 @@ Build remaining screens:
 
 Implement POST /speech:
 - Text (≤1500 chars) + language → MP3 via Amazon Polly
-- Hindi voice and Indian English voice (pick from available voices in ap-south-1)
+- Hindi voice and Indian English voice (pick from available voices in ap-southeast-2)
 - Return a presigned URL
 - Add a Listen button on screens 4, 5, and 7
 

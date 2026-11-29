@@ -10,6 +10,9 @@ import AssetDetail from './pages/AssetDetail';
 import ClaimPack from './pages/ClaimPack';
 import Tracker from './pages/Tracker';
 import LegalHelp from './pages/LegalHelp';
+import Escalation from './pages/Escalation';
+import FindWhatMissing from './pages/FindWhatMissing';
+
 
 export default function App() {
   return (
@@ -26,6 +29,8 @@ export default function App() {
         <Route path="/case/:id/asset/:assetId/pack" element={<ClaimPack />} />
         <Route path="/case/:id/tracker" element={<Tracker />} />
         <Route path="/case/:id/legal-help" element={<LegalHelp />} />
+        <Route path="/case/:id/escalation" element={<Escalation />} />
+        <Route path="/case/:id/find-missing" element={<FindWhatMissing />} />
       </Routes>
     </BrowserRouter>
   );

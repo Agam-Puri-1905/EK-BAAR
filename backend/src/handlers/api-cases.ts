@@ -17,7 +17,7 @@ import type { CaseItem } from '../lib/types';
 
 const getDocumentsBucket = (): string => process.env.DOCUMENTS_BUCKET ?? '';
 
-let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-south-1' });
+let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-southeast-2' });
 
 export function setS3Client(client: S3Client): void {
   s3Client = client;

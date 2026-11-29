@@ -5,6 +5,6 @@ export const handler: APIGatewayProxyHandlerV2 = async () => {
   return jsonResponse(200, {
     status: 'ok',
     service: 'ek-baar',
-    region: process.env.AWS_REGION ?? 'ap-south-1',
+    region: process.env.AWS_REGION ?? 'ap-southeast-2',
   });
 };

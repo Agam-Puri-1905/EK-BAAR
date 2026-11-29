@@ -310,3 +310,18 @@ export async function synthesizeSpeech(
     body: JSON.stringify({ text: text.slice(0, 1500), language }),
   });
 }
+
+export async function getEscalation(caseId: string, assetId: string): Promise<{
+  assetId: string;
+  status: string;
+  stage: string;
+  daysElapsed: number;
+  dueAt: string | null;
+  letter: string | null;
+  sourceUrl: string;
+  clause: string;
+  portalUrl: string;
+  compensationRate: string;
+}> {
+  return apiFetch(`/cases/${caseId}/assets/${assetId}/escalation`);
+}

@@ -191,6 +191,8 @@ export class EkBaarStack extends cdk.Stack {
         bundling: {
           minify: true,
           sourceMap: true,
+          // Use the locally installed esbuild instead of requiring Docker.
+          forceDockerBundling: false,
         },
       });
     };
@@ -378,6 +380,9 @@ export class EkBaarStack extends cdk.Stack {
       TIMER_ESCALATE_ARN: timerEscalateArn,
       SCHEDULER_ROLE_ARN: schedulerInvokeRole.roleArn,
     });
+    const apiListenFn = createNodeFunction('ApiListenFn', 'api-listen.ts', {
+      UPLOADS_BUCKET: this.uploadsBucket.bucketName,
+    });
 
     // Least-privilege IAM permissions
     this.table.grantReadWriteData(apiCasesFn);
@@ -403,6 +408,39 @@ export class EkBaarStack extends cdk.Stack {
     this.uploadsBucket.grantRead(apiClaimPackFn);
 
     this.table.grantReadData(apiEscalationFn);
+
+    this.table.grantReadWriteData(apiListenFn);
+    this.uploadsBucket.grantPut(apiListenFn);
+    this.uploadsBucket.grantRead(apiListenFn);
+    apiListenFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
+        resources: [
+          `arn:${this.partition}:bedrock:${this.region}::foundation-model/amazon.nova-lite-v1:0`,
+          `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/*`,
+        ],
+      }),
+    );
+
+    // Least-privilege: Polly synthesize and S3 PutObject/GetObject for speech/
+    // S3 permissions for speech audio
+    apiListenFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['s3:PutObject', 's3:GetObject'],
+        resources: [
+          `arn:${this.partition}:s3:::${this.uploadsBucket.bucketName}`,
+          `arn:${this.partition}:s3:::${this.uploadsBucket.bucketName}/*`,
+        ],
+      }),
+    );
+
+    // Polly permission for speech synthesis
+    apiListenFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['polly:SynthesizeSpeech'],
+        resources: ['*'],
+      }),
+    );
 
     this.table.grantReadWriteData(apiDemoFn);
     apiDemoFn.addToRolePolicy(
@@ -458,6 +496,10 @@ export class EkBaarStack extends cdk.Stack {
     const demoIntegration = new apigwv2Integrations.HttpLambdaIntegration(
       'DemoIntegration',
       apiDemoFn,
+    );
+    const listenIntegration = new apigwv2Integrations.HttpLambdaIntegration(
+      'ListenIntegration',
+      apiListenFn,
     );
 
     // Health route (unauthenticated smoke test endpoint)
@@ -552,6 +594,13 @@ export class EkBaarStack extends cdk.Stack {
       path: '/demo/time-travel',
       methods: [apigwv2.HttpMethod.POST],
       integration: demoIntegration,
+      authorizer,
+    });
+
+    this.httpApi.addRoutes({
+      path: '/speech',
+      methods: [apigwv2.HttpMethod.POST],
+      integration: listenIntegration,
       authorizer,
     });
 
