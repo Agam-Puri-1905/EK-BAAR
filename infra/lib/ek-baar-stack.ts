@@ -191,6 +191,8 @@ export class EkBaarStack extends cdk.Stack {
         bundling: {
           minify: true,
           sourceMap: true,
+          // Use the locally installed esbuild instead of requiring Docker.
+          forceDockerBundling: false,
         },
       });
     };

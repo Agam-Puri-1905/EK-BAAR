@@ -62,7 +62,7 @@ export default function Escalation() {
       </Layout>
     );
   }
-  if (!escalation) {
+  if (!escalation || !escalation.letter) {
     return (
       <Layout>
         <div className="max-w-2xl mx-auto mt-16 px-4">
