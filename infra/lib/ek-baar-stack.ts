@@ -421,13 +421,22 @@ export class EkBaarStack extends cdk.Stack {
     );
 
     // Least-privilege: Polly synthesize and S3 PutObject/GetObject for speech/
+    // S3 permissions for speech audio
     apiListenFn.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ['polly:SynthesizeSpeech', 's3:PutObject', 's3:GetObject'],
+        actions: ['s3:PutObject', 's3:GetObject'],
         resources: [
           `arn:${this.partition}:s3:::${this.uploadsBucket.bucketName}`,
           `arn:${this.partition}:s3:::${this.uploadsBucket.bucketName}/*`,
         ],
+      }),
+    );
+
+    // Polly permission for speech synthesis
+    apiListenFn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['polly:SynthesizeSpeech'],
+        resources: ['*'],
       }),
     );
 

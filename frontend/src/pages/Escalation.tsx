@@ -34,11 +34,16 @@ export default function Escalation() {
       return;
     }
     const assetId = getAssetIdFromQuery(location);
-    getEscalation(caseId, assetId as string)
+    if (!assetId) {
+      setError(t('escalation.selectAsset'));
+      setIsLoading(false);
+      return;
+    }
+    getEscalation(caseId, assetId)
       .then((res) => setEscalation(res))
       .catch((err) => setError(err instanceof Error ? err.message : t('common.errorGeneric')))
       .finally(() => setIsLoading(false));
-  }, [caseId]);
+  }, [caseId, location, t]);
 
   if (!caseId) return null;
   if (isLoading) return (
@@ -52,7 +57,7 @@ export default function Escalation() {
     return (
       <Layout>
         <div className="max-w-2xl mx-auto mt-16 px-4">
-          <p className="text-error">{t('common.errorGeneric')}</p>
+          <p className="text-error">{error}</p>
         </div>
       </Layout>
     );
@@ -92,26 +97,30 @@ export default function Escalation() {
               className="rounded bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
             >
               {escalation.stage === 'bank_complaint'
-                ? t('map.routes.nomineeSurvivor')
-                : t('map.routes.ombudsman_complaint')}
+                ? t('escalation.bankComplaint')
+                : t('escalation.ombudsmanComplaint')}
             </span>
             <span className="text-text">
               {t('escalation.stage', {
                 stage:
                   escalation.stage === 'bank_complaint'
-                    ? 'Bank Complaint'
-                    : 'RBI Ombudsman Complaint',
+                    ? t('escalation.bankComplaint')
+                    : t('escalation.ombudsmanComplaint'),
               })}
             </span>
           </div>
 
           <p className="mt-2 text-sm text-muted">
-            {escalation.daysElapsed > 0 ? `Days elapsed: ${escalation.daysElapsed}` : ''}
+            {escalation.daysElapsed > 0
+              ? t('escalation.daysElapsed', { days: escalation.daysElapsed })
+              : ''}
           </p>
 
           <p className="mt-2 text-sm text-muted">{escalation.sourceUrl}</p>
 
-          <p className="mt-2 text-sm text-muted">Clause: {escalation.clause}</p>
+          <p className="mt-2 text-sm text-muted">
+            {t('escalation.clause', { clause: escalation.clause })}
+          </p>
 
           <div className="mt-4">
             <button

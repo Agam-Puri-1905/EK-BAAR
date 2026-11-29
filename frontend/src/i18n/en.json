@@ -140,14 +140,80 @@
     "vehicle": "Vehicle RC",
     "other": "Other account"
   },
+  "map": {
+    "title": "Your claim map",
+    "subtitle": "Every institution we found, the route each claim takes, and what to do next.",
+    "listenSummary": "We found {{count}} institution claims. Review each card and open it to see the route and document checklist.",
+    "empty": "No institutions found yet. Upload and review your documents first.",
+    "last4Prefix": "Last 4",
+    "openCard": "Open claim",
+    "enterOnceBannerTitle": "Enter your details once",
+    "enterOnceBannerBody": "Your name, address and payout bank are used on every claim form.",
+    "enterOnceBannerBtn": "Enter details",
+    "enterOnceDoneBtn": "Update details",
+    "routes": {
+      "nominee": "Nominee",
+      "nomineeSurvivor": "Survivor",
+      "simplified_no_nominee": "Simplified",
+      "legal_heir_documents": "Legal heir",
+      "needs_legal_help": "Needs legal help",
+      "checklist_only": "Checklist",
+      "details_needed": "Details needed",
+      "ombudsman_complaint": "Ombudsman complaint"
+    }
+  },
+  "detail": {
+    "questionsTitle": "A few questions to choose the right route",
+    "qNominee": "Is a nominee registered on this account?",
+    "qWill": "Does a will exist?",
+    "qDispute": "Is anyone disputing this claim?",
+    "checklistTitle": "Document checklist",
+    "sourceTitle": "Official rule and source",
+    "openSource": "Open official source",
+    "clauseLabel": "Clause",
+    "quoteLabel": "Quote",
+    "listenSummary": "This claim follows the {{route}} route.",
+    "downloadPack": "Download claim pack",
+    "markSubmitted": "Mark as submitted",
+    "submittedAlready": "Submitted on {{date}} — view tracker",
+    "openLegalHelp": "Open legal help",
+    "routeExplain": {
+      "nominee": "A nominee is registered, so the nominee can receive the money as a trustee for the legal heirs. Submit the claim pack with the death certificate and the nominee's KYC.",
+      "nomineeSurvivor": "This is a joint account with a survivorship mandate, so the surviving holder can withdraw without waiting for the legal heirs' agreement.",
+      "simplified_no_nominee": "There is no nominee and the amount is within the RBI simplified threshold. The family can use the simplified procedure with the listed documents.",
+      "legal_heir_documents": "The claim needs legal-heir documents because a will, a dispute, or a large amount is involved.",
+      "needs_legal_help": "This claim involves a will, a dispute, or an amount above the simplified threshold. Please use free legal aid before submitting.",
+      "checklist_only": "This institution needs a checklist-only transfer or closure. Follow the official process linked in the checklist.",
+      "details_needed": "We need one more answer about the nominee before we can choose the route."
+    }
+  },
+  "enterOnce": {
+    "title": "Enter details once",
+    "subtitle": "These details are reused on every claim form. You only enter them once.",
+    "claimantName": "Your full name",
+    "address": "Your address",
+    "payoutBankLast4": "Payout bank account last 4 digits",
+    "payoutIfsc": "Payout bank IFSC",
+    "deathCertNo": "Death certificate number",
+    "saveBtn": "Save and use everywhere"
+  },
+  "disclaimer": "Ek Baar prepares your paperwork using official RBI, EPFO and insurer rules. It isn't legal advice. For wills, disputes or property, contact your District Legal Services Authority for free legal aid.",
   "escalation": {
     "title": "Escalation",
     "subtitle": "Generate bank complaint and RBI Ombudsman drafts for delayed claims",
     "letterTitle": "Complaint Letter",
+    "bankComplaint": "Bank complaint",
+    "ombudsmanComplaint": "RBI Ombudsman complaint",
     "noLetterAvailable": "No escalation letter available. Mark the claim as submitted to generate a draft.",
+    "selectAsset": "Select a submitted claim from the tracker to view its escalation letter.",
     "copy": "Copy letter",
     "download": "Download",
-    "downloadFile": "Escalation Letter"
+    "downloadFile": "Escalation Letter",
+    "stage": "Stage: {{stage}}",
+    "daysElapsed": "Days elapsed: {{days}}",
+    "clause": "Clause: {{clause}}",
+    "sendToPortal": "File your complaint online",
+    "portalLink": "Open RBI complaint portal"
   },
   "findMissing": {
     "title": "Find what's missing",
@@ -160,7 +226,22 @@
   },
   "tracker": {
     "title": "Deadline Tracker",
-    "description": "Track the legal 15-day deadline for each submitted claim. See which claims are on time, overdue, or escalated. Generate bank complaint and RBI Ombudsman drafts for delayed claims."
+    "description": "Track the legal 15-day deadline for each submitted claim. See which claims are on time, overdue, or escalated. Generate bank complaint and RBI Ombudsman drafts for delayed claims.",
+    "empty": "No submitted claims yet. Mark a claim as submitted to start the 15-day clock.",
+    "submittedOn": "Submitted on",
+    "dueOn": "Due on",
+    "daysLeft": "{{days}} left",
+    "overdueBy": "Overdue by {{days}}",
+    "viewPack": "View claim pack",
+    "escalate": "Escalate",
+    "backToMap": "Back to map",
+    "status": {
+      "submitted": "On time",
+      "overdue": "Overdue",
+      "escalated_bank": "Escalated to bank",
+      "escalated_ombudsman": "Escalated to Ombudsman",
+      "settled": "Settled"
+    }
   },
   "legalHelp": {
     "title": "Legal Help",
