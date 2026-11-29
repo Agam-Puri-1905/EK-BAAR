@@ -26,6 +26,8 @@ export default function App() {
         <Route path="/case/:id/asset/:assetId/pack" element={<ClaimPack />} />
         <Route path="/case/:id/tracker" element={<Tracker />} />
         <Route path="/case/:id/legal-help" element={<LegalHelp />} />
+        <Route path="/case/:id/escalation" element={<Escalation />} />
+        <Route path="/case/:id/find-missing" element={<FindWhatMissing />} />
       </Routes>
     </BrowserRouter>
   );
