@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { logout } from '../auth';
+import { logout, isAuthenticated } from '../auth';
 import LanguageToggle from './LanguageToggle';
 
 interface LayoutProps {
@@ -16,10 +16,17 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
   const navigate = useNavigate();
 
   const isInCase = Boolean(caseId);
-  const showSignOut = location.pathname !== '/' && location.pathname !== '/auth';
+  const [authed, setAuthed] = useState(false);
+
+  useEffect(() => {
+    void isAuthenticated().then(setAuthed);
+  }, [location.pathname]);
+
+  const showSignOut = authed && location.pathname !== '/auth';
 
   const handleSignOut = async () => {
     await logout();
+    setAuthed(false);
     navigate('/');
   };
 
