@@ -10,6 +10,9 @@ import AssetDetail from './pages/AssetDetail';
 import ClaimPack from './pages/ClaimPack';
 import Tracker from './pages/Tracker';
 import LegalHelp from './pages/LegalHelp';
+import Escalation from './pages/Escalation';
+import FindWhatMissing from './pages/FindWhatMissing';
+
 
 export default function App() {
   return (

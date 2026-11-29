@@ -7,7 +7,7 @@ const app = new cdk.App();
 
 new EkBaarStack(app, 'EkBaarStack', {
   env: {
-    region: 'ap-south-1',
+    region: 'ap-southeast-2',
   },
   description: "Ek Baar — India's Tell Us Once. Foundation resources.",
 });
