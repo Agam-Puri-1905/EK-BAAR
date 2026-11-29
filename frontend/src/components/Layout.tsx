@@ -60,7 +60,7 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
               <button
                 type="button"
                 onClick={() => void handleSignOut()}
-                className="min-h-[44px] rounded-lg px-2.5 text-xs font-medium text-muted hover:text-text active:scale-[0.97] transition-transform duration-100"
+                className="min-h-[44px] rounded-lg border border-border px-3 text-sm font-medium text-text hover:bg-card-bg active:scale-[0.97] transition-transform duration-100"
               >
                 {t('nav.signOut')}
               </button>
