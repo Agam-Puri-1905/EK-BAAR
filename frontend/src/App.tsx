@@ -12,6 +12,7 @@ import Tracker from './pages/Tracker';
 import LegalHelp from './pages/LegalHelp';
 import Escalation from './pages/Escalation';
 import FindWhatMissing from './pages/FindWhatMissing';
+import Profile from './pages/Profile';
 
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Welcome />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/case/new" element={<NewCase />} />
         <Route path="/case/:id/upload" element={<Upload />} />
         <Route path="/case/:id/review" element={<Review />} />

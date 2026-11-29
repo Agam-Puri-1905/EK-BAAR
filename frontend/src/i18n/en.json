@@ -10,6 +10,7 @@
   },
   "nav": {
     "cases": "My cases",
+    "profile": "Profile",
     "signOut": "Sign out",
     "details": "Details",
     "scan": "Scan",
@@ -246,5 +247,34 @@
   "legalHelp": {
     "title": "Legal Help",
     "description": "Some claims require a succession certificate, probate, or legal representation. This page provides referrals to free legal-aid services, district legal services authorities, and guidance on next steps."
+  },
+  "profile": {
+    "title": "Your profile",
+    "subtitle": "Manage your account details, language preference, and saved cases.",
+    "signedInBadge": "Signed in",
+    "signedOutBadge": "Not signed in",
+    "guestTitle": "Sign in to view your profile",
+    "guestBody": "Signing in keeps your family's cases private so only you can access them.",
+    "signInBtn": "Sign in or create account",
+    "accountTitle": "Account details",
+    "emailLabel": "Email address",
+    "noEmail": "Signed in locally",
+    "displayNameLabel": "Your name",
+    "displayNamePlaceholder": "Enter your name",
+    "roleLabel": "How you use Ek Baar",
+    "roleFamily": "Family member handling paperwork",
+    "roleHelper": "Helper (CSC operator, bank mitra, or NGO volunteer)",
+    "saveBtn": "Save profile",
+    "savedNotice": "Profile preferences saved.",
+    "casesTitle": "Your cases",
+    "casesEmpty": "You have not started a case yet.",
+    "openCase": "Open case",
+    "newCaseBtn": "Start a new case",
+    "deleteCase": "Delete",
+    "confirmDelete": "Delete this case permanently?",
+    "confirmDeleteYes": "Yes, delete",
+    "preferencesTitle": "Language & privacy",
+    "languageLabel": "Preferred language",
+    "privacyNote": "Only the last 4 digits of account numbers are stored, document photos are deleted after 24 hours, and cases expire automatically after 180 days."
   }
 }

@@ -28,6 +28,107 @@ if (isCognitoConfigured()) {
 }
 
 const TOKEN_STORAGE_KEY = 'ek-baar-token';
+const PROFILE_PREFS_KEY = 'ek-baar-profile-prefs';
+
+export type UserRole = 'family' | 'helper';
+
+export interface ProfilePreferences {
+  displayName: string;
+  role: UserRole;
+}
+
+export interface UserProfile {
+  sub: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  emailVerified?: boolean;
+}
+
+export function getProfilePreferences(): ProfilePreferences {
+  try {
+    const raw = localStorage.getItem(PROFILE_PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ProfilePreferences>;
+      return {
+        displayName: typeof parsed.displayName === 'string' ? parsed.displayName : '',
+        role: parsed.role === 'helper' ? 'helper' : 'family',
+      };
+    }
+  } catch {
+    // Ignore malformed local preferences
+  }
+  return { displayName: '', role: 'family' };
+}
+
+export function saveProfilePreferences(prefs: Partial<ProfilePreferences>): ProfilePreferences {
+  const current = getProfilePreferences();
+  const next: ProfilePreferences = {
+    displayName: prefs.displayName !== undefined ? prefs.displayName.trim() : current.displayName,
+    role: prefs.role === 'helper' || prefs.role === 'family' ? prefs.role : current.role,
+  };
+  localStorage.setItem(PROFILE_PREFS_KEY, JSON.stringify(next));
+  return next;
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const json = decodeURIComponent(
+      atob(padded)
+        .split('')
+        .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+        .join(''),
+    );
+    const parsed = JSON.parse(json) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getUserProfile(): Promise<UserProfile | null> {
+  const prefs = getProfilePreferences();
+  let loginEmail = '';
+  let userId = '';
+
+  if (isCognitoConfigured()) {
+    try {
+      const user = await getCurrentUser();
+      userId = user.userId ?? '';
+      loginEmail = user.signInDetails?.loginId ?? '';
+    } catch {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      return null;
+    }
+  }
+
+  const token = await getAuthToken();
+  if (!token) {
+    return null;
+  }
+
+  const claims = decodeJwtPayload(token);
+  const sub = typeof claims?.sub === 'string' ? claims.sub : userId;
+  const email =
+    (typeof claims?.email === 'string' && claims.email) ||
+    loginEmail ||
+    (typeof claims?.['cognito:username'] === 'string' ? claims['cognito:username'] : '');
+  const tokenName = typeof claims?.name === 'string' ? claims.name : '';
+  const emailVerified =
+    typeof claims?.email_verified === 'boolean' ? claims.email_verified : undefined;
+
+  return {
+    sub,
+    email,
+    displayName: prefs.displayName || tokenName || (email ? email.split('@')[0] : ''),
+    role: prefs.role,
+    emailVerified,
+  };
+}
 
 export async function getAuthToken(): Promise<string | null> {
   if (isCognitoConfigured()) {

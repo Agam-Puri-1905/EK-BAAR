@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { logout } from '../auth';
+import { isAuthenticated } from '../auth';
 import LanguageToggle from './LanguageToggle';
 
 interface LayoutProps {
@@ -13,15 +13,20 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
   const { t } = useTranslation();
   const { id: caseId } = useParams<{ id: string }>();
   const location = useLocation();
-  const navigate = useNavigate();
+  const [signedIn, setSignedIn] = useState(false);
 
   const isInCase = Boolean(caseId);
-  const showSignOut = location.pathname !== '/' && location.pathname !== '/auth';
+  const isProfilePage = location.pathname === '/profile';
 
-  const handleSignOut = async () => {
-    await logout();
-    navigate('/');
-  };
+  useEffect(() => {
+    let active = true;
+    void isAuthenticated().then((authed) => {
+      if (active) setSignedIn(authed);
+    });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   const navItems = caseId
     ? [
@@ -49,16 +54,37 @@ export default function Layout({ children, hideDisclaimer = false }: LayoutProps
           </Link>
 
           <div className="flex items-center gap-2">
-            {showSignOut && (
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="min-h-[44px] rounded-lg px-2.5 text-xs font-medium text-muted hover:text-text active:scale-[0.97] transition-transform duration-100"
-              >
-                {t('nav.signOut')}
-              </button>
-            )}
             <LanguageToggle />
+            <Link
+              to="/profile"
+              aria-label={t('nav.profile')}
+              title={t('nav.profile')}
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-150 active:scale-[0.97] ${
+                isProfilePage
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-card-bg text-primary hover:border-primary/50 hover:bg-primary/5'
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+              </svg>
+              {signedIn && !isProfilePage && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card-bg bg-success"
+                />
+              )}
+            </Link>
           </div>
         </div>
       </header>
