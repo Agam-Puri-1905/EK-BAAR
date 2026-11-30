@@ -109,7 +109,8 @@ export default function Upload() {
           return;
         }
         if (statusRes.status === 'failed') {
-          throw new Error(t('common.errorGeneric'));
+          const detail = statusRes.error ? ` (${statusRes.error})` : '';
+          throw new Error(`${t('common.errorGeneric')}${detail}`);
         }
       }
 

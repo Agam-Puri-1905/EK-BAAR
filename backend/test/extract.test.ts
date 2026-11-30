@@ -92,7 +92,7 @@ describe('bedrock document extraction and fixtures', () => {
 
       expect(capturedCommands).toHaveLength(1);
       expect(capturedCommands[0].constructorName).toBe('ConverseCommand');
-      expect(capturedCommands[0].input.modelId).toBe('amazon.nova-lite-v1:0');
+      expect(capturedCommands[0].input.modelId).toBe('apac.amazon.nova-lite-v1:0');
 
       const messages = capturedCommands[0].input.messages as Array<{
         role: string;
@@ -158,6 +158,68 @@ describe('bedrock document extraction and fixtures', () => {
           notes: outcome.data.notes,
         }),
       ).not.toMatch(/\d{6,}/);
+    } else {
+      throw new Error('Expected parsed data');
+    }
+  });
+
+  it('tolerates prose around JSON, null fields, and non-canonical identifierKind values', async () => {
+    const noisyPayload = {
+      docType: 'bank_passbook',
+      confidence: 0.91,
+      language: null,
+      institution: { name: 'State Bank of India', branch: null, ifsc: null },
+      holderNames: ['Asha Verma', null],
+      identifierLast4: '5678',
+      identifierKind: 'account_number',
+      nominee: { printed: 'yes', name: null },
+      jointHolders: null,
+      amounts: null,
+      dates: null,
+      deathCertificate: null,
+      notes: null,
+    };
+
+    const mockBedrock = {
+      send: async () => ({
+        output: {
+          message: {
+            content: [
+              {
+                text: `Here is the extracted JSON:\n\`\`\`json\n${JSON.stringify(noisyPayload)}\n\`\`\`\nHope this helps!`,
+              },
+            ],
+          },
+        },
+      }),
+    } as unknown as BedrockRuntimeClient;
+
+    setBedrockClient(mockBedrock);
+
+    const sampleBytes = new Uint8Array(
+      fs.readFileSync(path.join(FIXTURES_DIR, '01-passbook-nominee.jpg')),
+    );
+    const outcome = await extractDocumentFromBytes(sampleBytes, 'jpeg');
+
+    expect(outcome.status).toBe('read');
+    if ('data' in outcome) {
+      expect(outcome.data.institution).toEqual({
+        name: 'State Bank of India',
+        branch: '',
+        ifsc: '',
+      });
+      expect(outcome.data.holderNames).toEqual(['Asha Verma']);
+      expect(outcome.data.identifierKind).toBe('account');
+      expect(outcome.data.nominee).toEqual({ printed: 'yes', name: '' });
+      expect(outcome.data.jointHolders).toBe('unclear');
+      expect(outcome.data.amounts).toEqual([]);
+      expect(outcome.data.dates).toEqual([]);
+      expect(outcome.data.deathCertificate).toEqual({
+        name: '',
+        dateOfDeath: '',
+        registrationNo: '',
+      });
+      expect(outcome.data.notes).toBe('');
     } else {
       throw new Error('Expected parsed data');
     }

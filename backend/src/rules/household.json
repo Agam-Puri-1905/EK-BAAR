@@ -5,13 +5,15 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Death certificate of registered LPG consumer",
-      "Subscription Voucher (SV) / Domestic Gas Consumer Card (DGCC book)",
-      "Legal heir/family member KYC and declaration at the local LPG distributor"
+      "Eligibility as applicable for a new LPG connection",
+      "Death certificate of the consumer",
+      "Succession certificate / standard undertaking",
+      "Proof of residence and identity, and Know Your Consumer (KYC) form of the legal heir",
+      "For a PMUY connection, transfer is allowed only on death and preferably to an adult female member of the household"
     ],
-    "source_url": "https://www.mylpg.in/",
-    "clause": "TODO: verify LPG connection transfer/surrender guideline",
-    "quote": "TODO: verify exact text"
+    "source_url": "https://iocl.com/download/CitizenCharterofLPG21092026.pdf",
+    "clause": "Section 5.6(a) and 5.6(c), Citizen Charter of Indian Oil Corporation Limited (September 2026)",
+    "quote": "For non-PMUY connection, in the event of the death of a consumer, the LPG connection may be transferred to the consumer's legal heir, subject to fulfilment of the eligibility criteria specified in Point 6 below."
   },
   {
     "id": "household.electricity.transfer",
@@ -19,13 +21,14 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Death certificate of registered consumer",
-      "Latest paid electricity bill",
-      "Ownership / legal heir proof and applicant ID for name change at DISCOM"
+      "Application in Form No. 1 or 2 prescribed by the state electricity supply code",
+      "Copy of the latest electricity bill duly paid in full",
+      "Registered Will/deed, Succession/Legal heir Certificate, mutation in municipal/land records, or any other proof of legal heir-ship",
+      "Requirements, forms and fees vary by state; confirm the current procedure with your DISCOM"
     ],
-    "source_url": "https://www.india.gov.in/",
-    "clause": "TODO: verify state electricity board name-transfer clause",
-    "quote": "TODO: verify exact text"
+    "source_url": "https://energy.odisha.gov.in/sites/default/files/2020-10/Procedure%20for%20name%20change_0.pdf",
+    "clause": "Clause 41, OERC (Conditions of Supply) Code, 2019",
+    "quote": "The application form shall be accepted on showing of the Registered Will/deed, Succession/Legal heir Certificate, Mutation in municipal/land records or any other proof of legal heir-ship."
   },
   {
     "id": "household.ration_card.update",
@@ -33,13 +36,14 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Death certificate of deceased family member",
-      "Existing Ration Card",
-      "Aadhaar cards of remaining family members at Food & Civil Supplies office"
+      "Original Ration Card",
+      "Death Certificate in case of death of a member",
+      "No Objection Certificate for a change of head of family",
+      "Apply at the local Food & Civil Supplies office; documents vary by state"
     ],
-    "source_url": "https://nfsa.gov.in/",
-    "clause": "TODO: verify NFSA / state PDS card modification clause",
-    "quote": "TODO: verify exact text"
+    "source_url": "https://pds.assam.gov.in/portal/ration-card-information.html",
+    "clause": "Required Documents for Inclusion / Deletion / Surrender; Required Documents for Change of Head of Family",
+    "quote": "Death Certificate in case of death of a member"
   },
   {
     "id": "household.vehicle.transfer",
@@ -47,14 +51,17 @@
     "route": "checklist_only",
     "when": {},
     "documents": [
-      "Form 31 (Application for transfer of ownership on death of owner)",
-      "Death certificate of registered owner",
-      "Original Registration Certificate (RC), valid Insurance, and PUC certificate",
-      "Legal heir / succession proof and NOC from other legal heirs"
+      "Application in Form 31",
+      "Appropriate fee as specified in rule 81",
+      "Death certificate in relation to the registered owner",
+      "Certificate of registration",
+      "Certificate of insurance",
+      "Driving licence and permit in case of an e-rickshaw or e-cart",
+      "Inform the registering authority within 30 days of the death and apply within 3 months"
     ],
-    "source_url": "https://parivahan.gov.in/",
+    "source_url": "https://www.transport.telangana.gov.in/html/registration-ownershiptransfer-death.html",
     "clause": "Rule 56, Central Motor Vehicles Rules, 1989",
-    "quote": "TODO: verify exact text"
+    "quote": "Where the owner of a motor vehicle dies, the person succeeding to the possession of the vehicle may for a period of three months, use the vehicles as if it has been transferred to him where such person has, within thirty days of the death of the owner informs the registering authority of the occurrence of the death of the owner and of his own intention to use the vehicle."
   },
   {
     "id": "household.other.checklist",
@@ -64,10 +71,11 @@
     "documents": [
       "Death certificate (original + photocopy)",
       "Claimant ID proof (Aadhaar/PAN/Passport)",
-      "Contact the issuing institution for their deceased-claim procedure"
+      "Contact the issuing institution for their deceased-claim procedure",
+      "If the institution does not resolve the issue, lodge a grievance on CPGRAMS (pgportal.gov.in)"
     ],
-    "source_url": "https://www.india.gov.in/",
-    "clause": "TODO: verify institution-specific procedure",
-    "quote": "TODO: verify exact text"
+    "source_url": "https://pgportal.gov.in/",
+    "clause": "About CPGRAMS",
+    "quote": "Centralised Public Grievance Redress and Monitoring System (CPGRAMS) is an online platform available to the citizens 24x7 to lodge their grievances to the public authorities on any subject related to service delivery."
   }
 ]

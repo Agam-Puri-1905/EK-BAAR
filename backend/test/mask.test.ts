@@ -78,6 +78,24 @@ describe('deepMask', () => {
     });
   });
 
+  it('preserves signed URLs that contain date and signature digit runs', () => {
+    const url =
+      'https://bucket.s3.ap-southeast-2.amazonaws.com/key?X-Amz-Date=20261130T113039Z&X-Amz-Signature=abc123456789';
+    const input = { uploadUrl: url, note: 'Acct 123456789012' };
+    expect(deepMask(input)).toEqual({ uploadUrl: url, note: 'Acct XXXXXXXX9012' });
+  });
+  it('does not mask ownerSub or other ID fields', () => {
+  const input = {
+    ownerSub: '096e64e8-2071-7080-f926-0d122366e213',
+    caseId: '01M8P8DB9C39J9DWZVMW4C3F12',
+    note: 'account 123456789012',
+  };
+  const out = deepMask(input);
+  expect(out.ownerSub).toBe(input.ownerSub);
+  expect(out.caseId).toBe(input.caseId);
+  expect(out.note).toBe('account XXXXXXXX9012');
+  });
+
   it('preserves valid 11-character IFSC codes on ifsc/payoutIfsc keys while masking arbitrary long digit strings', () => {
     const input = {
       payoutIfsc: 'SBIN0001234',

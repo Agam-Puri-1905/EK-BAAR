@@ -1,0 +1,83 @@
+diff --git a/frontend/package.json b/frontend/package.json
+index c6d6bb4..4413f1e 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -10,6 +10,7 @@
+   },
+   "dependencies": {
+     "aws-amplify": "^6.22.2",
++    "heic2any": "^0.0.4",
+     "i18next": "^23.16.0",
+     "i18next-browser-languagedetector": "^8.0.0",
+     "react": "^18.3.1",
+diff --git a/frontend/src/utils/imageCompress.ts b/frontend/src/utils/imageCompress.ts
+index 90a2c85..b8124c9 100644
+--- a/frontend/src/utils/imageCompress.ts
++++ b/frontend/src/utils/imageCompress.ts
+@@ -18,13 +18,39 @@ function loadImageElement(objectUrl: string): Promise<HTMLImageElement> {
+   });
+ }
+ 
++function looksLikeHeic(file: File): boolean {
++  return /image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
++}
++
++/**
++ * Phones (iPhone) save HEIC photos. Safari can decode them, but Chrome / Edge / Firefox on a
++ * PC cannot, so convert to JPEG in the browser first. The converter is loaded on demand only
++ * when needed, so it adds nothing to the normal page load.
++ */
++async function heicToJpegBlob(file: File): Promise<Blob> {
++  const { default: heic2any } = await import('heic2any');
++  const out = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
++  return Array.isArray(out) ? out[0] : out;
++}
++
+ /**
+  * Resize an image file so its longest side is at most 1600px and encode as JPEG.
+  */
+ export async function compressImageFile(file: File): Promise<CompressedImage> {
+-  const objectUrl = URL.createObjectURL(file);
++  let source: Blob = file;
++  let objectUrl = URL.createObjectURL(source);
+   try {
+-    const img = await loadImageElement(objectUrl);
++    let img: HTMLImageElement;
++    try {
++      img = await loadImageElement(objectUrl);
++    } catch (firstErr) {
++      if (!looksLikeHeic(file)) throw firstErr;
++      // Browser can't decode HEIC natively: convert, then retry once.
++      URL.revokeObjectURL(objectUrl);
++      source = await heicToJpegBlob(file);
++      objectUrl = URL.createObjectURL(source);
++      img = await loadImageElement(objectUrl);
++    }
+     const longest = Math.max(img.naturalWidth, img.naturalHeight);
+     const scale = longest > MAX_DIMENSION_PX ? MAX_DIMENSION_PX / longest : 1;
+ 
+diff --git a/package-lock.json b/package-lock.json
+index bf79c36..9689bc9 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -51,6 +51,7 @@
+       "version": "0.1.0",
+       "dependencies": {
+         "aws-amplify": "^6.22.2",
++        "heic2any": "^0.0.4",
+         "i18next": "^23.16.0",
+         "i18next-browser-languagedetector": "^8.0.0",
+         "react": "^18.3.1",
+@@ -4604,6 +4605,12 @@
+         "node": ">= 0.4"
+       }
+     },
++    "node_modules/heic2any": {
++      "version": "0.0.4",
++      "resolved": "https://registry.npmjs.org/heic2any/-/heic2any-0.0.4.tgz",
++      "integrity": "sha512-3lLnZiDELfabVH87htnRolZ2iehX9zwpRyGNz22GKXIu0fznlblf0/ftppXKNqS26dqFSeqfIBhAmAj/uSp0cA==",
++      "license": "MIT"
++    },
+     "node_modules/html-parse-stringify": {
+       "version": "3.1.0",
+       "resolved": "https://registry.npmjs.org/html-parse-stringify/-/html-parse-stringify-3.1.0.tgz",

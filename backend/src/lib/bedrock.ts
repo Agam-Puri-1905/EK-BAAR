@@ -34,53 +34,109 @@ export const DOC_TYPES = [
   'unknown',
 ] as const;
 
+const IDENTIFIER_KINDS = [
+  'account',
+  'policy',
+  'uan',
+  'ppo',
+  'folio',
+  'consumer',
+  'card',
+  'rc',
+  'certificate',
+  '',
+] as const;
+
+const IDENTIFIER_KIND_SET = new Set<string>(IDENTIFIER_KINDS);
+
+function normalizeIdentifierKind(val: unknown): (typeof IDENTIFIER_KINDS)[number] {
+  if (typeof val !== 'string') return '';
+  const cleaned = val.trim().toLowerCase();
+  if (IDENTIFIER_KIND_SET.has(cleaned)) return cleaned as (typeof IDENTIFIER_KINDS)[number];
+  if (cleaned.includes('account')) return 'account';
+  if (cleaned.includes('policy')) return 'policy';
+  if (cleaned.includes('uan')) return 'uan';
+  if (cleaned.includes('ppo')) return 'ppo';
+  if (cleaned.includes('folio')) return 'folio';
+  if (cleaned.includes('consumer')) return 'consumer';
+  if (cleaned.includes('pan') || cleaned.includes('aadhaar') || cleaned.includes('card')) {
+    return 'card';
+  }
+  if (cleaned.includes('rc') || cleaned.includes('vehicle')) return 'rc';
+  if (cleaned.includes('cert')) return 'certificate';
+  return '';
+}
+
+function nullableString(fallback = '') {
+  return z
+    .string()
+    .nullish()
+    .transform((v) => v ?? fallback);
+}
+
 export const extractionSchema = z.object({
   docType: z.enum(DOC_TYPES),
-  confidence: z.number().min(0).max(1),
-  language: z.enum(['en', 'hi', 'mixed', 'other']),
-  institution: z.object({
-    name: z.string(),
-    branch: z.string(),
-    ifsc: z.string(),
-  }),
-  holderNames: z.array(z.string()),
-  identifierLast4: z.string(),
-  identifierKind: z.enum([
-    'account',
-    'policy',
-    'uan',
-    'ppo',
-    'folio',
-    'consumer',
-    'card',
-    'rc',
-    'certificate',
-    '',
-  ]),
-  nominee: z.object({
-    printed: z.enum(['yes', 'no', 'unclear']),
-    name: z.string(),
-  }),
-  jointHolders: z.enum(['yes', 'no', 'unclear']),
-  amounts: z.array(
-    z.object({
-      label: z.string(),
-      value: z.number(),
-      currency: z.string(),
-    }),
-  ),
-  dates: z.array(
-    z.object({
-      label: z.string(),
-      value: z.string(),
-    }),
-  ),
-  deathCertificate: z.object({
-    name: z.string(),
-    dateOfDeath: z.string(),
-    registrationNo: z.string(),
-  }),
-  notes: z.string(),
+  confidence: z.coerce.number().min(0).max(1),
+  language: z
+    .enum(['en', 'hi', 'mixed', 'other'])
+    .nullish()
+    .transform((v) => v ?? 'en'),
+  institution: z
+    .object({
+      name: nullableString(),
+      branch: nullableString(),
+      ifsc: nullableString(),
+    })
+    .nullish()
+    .transform((v) => v ?? { name: '', branch: '', ifsc: '' }),
+  holderNames: z
+    .array(z.string().nullish().transform((v) => v ?? ''))
+    .nullish()
+    .transform((v) => (v ?? []).filter((n) => n.length > 0)),
+  identifierLast4: nullableString(),
+  identifierKind: z.unknown().transform(normalizeIdentifierKind),
+  nominee: z
+    .object({
+      printed: z
+        .enum(['yes', 'no', 'unclear'])
+        .nullish()
+        .transform((v) => v ?? 'unclear'),
+      name: nullableString(),
+    })
+    .nullish()
+    .transform((v) => v ?? { printed: 'unclear' as const, name: '' }),
+  jointHolders: z
+    .enum(['yes', 'no', 'unclear'])
+    .nullish()
+    .transform((v) => v ?? 'unclear'),
+  amounts: z
+    .array(
+      z.object({
+        label: nullableString(),
+        value: z.coerce.number().nullish().transform((v) => v ?? 0),
+        currency: nullableString('INR'),
+      }),
+    )
+    .nullish()
+    .transform((v) => v ?? []),
+  dates: z
+    .array(
+      z.object({
+        label: nullableString(),
+        value: nullableString(),
+      }),
+    )
+    .nullish()
+    .transform((v) => v ?? []),
+  deathCertificate: z
+    .object({
+      name: nullableString(),
+      dateOfDeath: nullableString(),
+      registrationNo: nullableString(),
+    })
+    .nullish()
+    .transform((v) => v ?? { name: '', dateOfDeath: '', registrationNo: '' }),
+  notes: nullableString(),
 });
 
 export type ExtractionResult = z.infer<typeof extractionSchema>;
@@ -93,6 +149,8 @@ export type ExtractOutcome =
   | {
       status: 'needs_review';
       raw: string;
+      /** True when the S3 object for this document does not exist (upload never completed or expired). */
+      fileMissing?: boolean;
     };
 
 let bedrockClient = new BedrockRuntimeClient({
@@ -183,15 +241,23 @@ export function loadExtractPrompt(): string {
   return FALLBACK_EXTRACT_PROMPT;
 }
 
-function stripJsonFences(text: string): string {
+function extractJsonText(text: string): string {
   const trimmed = text.trim();
-  const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenceMatch ? fenceMatch[1].trim() : trimmed;
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (fenceMatch) {
+    return fenceMatch[1].trim();
+  }
+  const firstBrace = trimmed.indexOf('{');
+  const lastBrace = trimmed.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return trimmed.slice(firstBrace, lastBrace + 1);
+  }
+  return trimmed;
 }
 
 function tryParseExtraction(rawText: string): ExtractionResult | null {
   try {
-    const cleaned = stripJsonFences(rawText);
+    const cleaned = extractJsonText(rawText);
     const jsonValue: unknown = JSON.parse(cleaned);
     const parsed = extractionSchema.safeParse(jsonValue);
     if (!parsed.success) {
@@ -234,8 +300,76 @@ async function callBedrockConverse(
   prompt: string,
   imageBytes?: Uint8Array,
   imageFormat: 'jpeg' | 'png' = 'jpeg',
-  modelId: string = process.env.BEDROCK_MODEL_ID ?? 'amazon.nova-lite-v1:0',
+  modelId: string = process.env.BEDROCK_MODEL_ID ?? 'apac.amazon.nova-lite-v1:0',
 ): Promise<string> {
+  // 1. Text-only calls (route explanations): use DeepSeek if DEEPSEEK_API_KEY is set
+  const deepseekApiKey = process.env.DEEPSEEK_API_KEY;
+  if (!imageBytes && deepseekApiKey) {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${deepseekApiKey}`,
+      },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_MODEL_ID ?? 'deepseek-chat',
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 1500,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`DeepSeek API error (${res.status}): ${await res.text()}`);
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return (data.choices?.[0]?.message?.content ?? '').trim();
+  }
+
+  // 2. Multimodal document image extraction (and fallback text): use Gemini if GEMINI_API_KEY is set
+  const geminiApiKey = process.env.GEMINI_API_KEY;
+  if (geminiApiKey) {
+    const geminiModel = process.env.GEMINI_MODEL_ID ?? 'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
+
+    const parts: Array<Record<string, unknown>> = [{ text: prompt }];
+    if (imageBytes) {
+      parts.push({
+        inlineData: {
+          mimeType: imageFormat === 'png' ? 'image/png' : 'image/jpeg',
+          data: Buffer.from(imageBytes).toString('base64'),
+        },
+      });
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          maxOutputTokens: 2048,
+          ...(imageBytes ? { responseMimeType: 'application/json' } : {}),
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Gemini API error (${res.status}): ${await res.text()}`);
+    }
+
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return (data.candidates?.[0]?.content?.parts ?? [])
+      .map((p) => p.text ?? '')
+      .join('')
+      .trim();
+  }
+
+  // 3. Default AWS Bedrock fallback (used by local Vitest unit tests when API keys are unset)
   const content: ContentBlock[] = [{ text: prompt }];
 
   if (imageBytes) {
@@ -270,7 +404,6 @@ async function callBedrockConverse(
 
   return textParts.join('\n').trim();
 }
-
 /**
  * Extract structured document fields from image bytes using Amazon Nova Lite via
  * Bedrock Converse API. Validates strictly with Zod, retries once on invalid JSON,
@@ -327,7 +460,7 @@ export async function converseText(
   prompt: string,
   modelId: string = process.env.BEDROCK_TEXT_MODEL_ID ??
     process.env.BEDROCK_MODEL_ID ??
-    'amazon.nova-lite-v1:0',
+    'apac.amazon.nova-lite-v1:0',
 ): Promise<string> {
   return callBedrockConverse(prompt, undefined, 'jpeg', modelId);
 }
