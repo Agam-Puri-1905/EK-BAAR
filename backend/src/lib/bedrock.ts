@@ -302,6 +302,74 @@ async function callBedrockConverse(
   imageFormat: 'jpeg' | 'png' = 'jpeg',
   modelId: string = process.env.BEDROCK_MODEL_ID ?? 'apac.amazon.nova-lite-v1:0',
 ): Promise<string> {
+  // 1. Text-only calls (route explanations): use DeepSeek if DEEPSEEK_API_KEY is set
+  const deepseekApiKey = process.env.DEEPSEEK_API_KEY;
+  if (!imageBytes && deepseekApiKey) {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${deepseekApiKey}`,
+      },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_MODEL_ID ?? 'deepseek-chat',
+        messages: [{ role: 'user', content: prompt }],
+        max_tokens: 1500,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`DeepSeek API error (${res.status}): ${await res.text()}`);
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    return (data.choices?.[0]?.message?.content ?? '').trim();
+  }
+
+  // 2. Multimodal document image extraction (and fallback text): use Gemini if GEMINI_API_KEY is set
+  const geminiApiKey = process.env.GEMINI_API_KEY;
+  if (geminiApiKey) {
+    const geminiModel = process.env.GEMINI_MODEL_ID ?? 'gemini-3.5-flash-lite';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
+
+    const parts: Array<Record<string, unknown>> = [{ text: prompt }];
+    if (imageBytes) {
+      parts.push({
+        inlineData: {
+          mimeType: imageFormat === 'png' ? 'image/png' : 'image/jpeg',
+          data: Buffer.from(imageBytes).toString('base64'),
+        },
+      });
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          maxOutputTokens: 2048,
+          ...(imageBytes ? { responseMimeType: 'application/json' } : {}),
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Gemini API error (${res.status}): ${await res.text()}`);
+    }
+
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return (data.candidates?.[0]?.content?.parts ?? [])
+      .map((p) => p.text ?? '')
+      .join('')
+      .trim();
+  }
+
+  // 3. Default AWS Bedrock fallback (used by local Vitest unit tests when API keys are unset)
   const content: ContentBlock[] = [{ text: prompt }];
 
   if (imageBytes) {
@@ -336,7 +404,6 @@ async function callBedrockConverse(
 
   return textParts.join('\n').trim();
 }
-
 /**
  * Extract structured document fields from image bytes using Amazon Nova Lite via
  * Bedrock Converse API. Validates strictly with Zod, retries once on invalid JSON,

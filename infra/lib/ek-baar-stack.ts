@@ -205,12 +205,19 @@ export class EkBaarStack extends cdk.Stack {
       {
         DOCUMENTS_BUCKET: this.uploadsBucket.bucketName,
         BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0',
+        GEMINI_API_KEY: process.env.GEMINI_API_KEY ?? '',
+        GEMINI_MODEL_ID: 'gemini-3.5-flash-lite',
       },
       60,
     );
     const sfnMaskSaveFn = createNodeFunction('SfnMaskSaveFn', 'sfn-mask-save.ts');
     const sfnMergeFn = createNodeFunction('SfnMergeFn', 'sfn-merge.ts');
-    const sfnRouteFn = createNodeFunction('SfnRouteFn', 'sfn-route.ts');
+    const sfnRouteFn = createNodeFunction('SfnRouteFn', 'sfn-route.ts', {
+      DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? '',
+      DEEPSEEK_MODEL_ID: 'deepseek-chat',
+      GEMINI_API_KEY: process.env.GEMINI_API_KEY ?? '',
+      GEMINI_MODEL_ID: 'gemini-3.5-flash-lite',
+    });
     const sfnSaveSummaryFn = createNodeFunction('SfnSaveSummaryFn', 'sfn-save-summary.ts');
 
     this.table.grantReadData(sfnLoadDocsFn);
