@@ -43,7 +43,8 @@ export const handler = async (event: AuthedApiEvent) => {
       OutputFormat: 'mp3',
       Text: text,
       VoiceId: language === 'hi' ? 'Kajal' : 'Aditi',
-      Engine: 'neural',
+      // Aditi (Indian English) is standard-only in ap-southeast-2; Kajal supports neural Hindi.
+      Engine: language === 'hi' ? 'neural' : 'standard',
       LanguageCode: language === 'hi' ? 'hi-IN' : 'en-IN',
     });
 

@@ -12,7 +12,7 @@ import Tracker from './pages/Tracker';
 import LegalHelp from './pages/LegalHelp';
 import Escalation from './pages/Escalation';
 import FindWhatMissing from './pages/FindWhatMissing';
-import Profile from './pages/Profile';
+import RequireAuth from './components/RequireAuth';
 
 
 export default function App() {
@@ -21,18 +21,17 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Welcome />} />
         <Route path="/auth" element={<Auth />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/case/new" element={<NewCase />} />
-        <Route path="/case/:id/upload" element={<Upload />} />
-        <Route path="/case/:id/review" element={<Review />} />
-        <Route path="/case/:id/map" element={<AssetMap />} />
-        <Route path="/case/:id/enter-once" element={<EnterOnce />} />
-        <Route path="/case/:id/asset/:assetId" element={<AssetDetail />} />
-        <Route path="/case/:id/asset/:assetId/pack" element={<ClaimPack />} />
-        <Route path="/case/:id/tracker" element={<Tracker />} />
-        <Route path="/case/:id/legal-help" element={<LegalHelp />} />
-        <Route path="/case/:id/escalation" element={<Escalation />} />
-        <Route path="/case/:id/find-missing" element={<FindWhatMissing />} />
+        <Route path="/case/new" element={<RequireAuth><NewCase /></RequireAuth>} />
+        <Route path="/case/:id/upload" element={<RequireAuth><Upload /></RequireAuth>} />
+        <Route path="/case/:id/review" element={<RequireAuth><Review /></RequireAuth>} />
+        <Route path="/case/:id/map" element={<RequireAuth><AssetMap /></RequireAuth>} />
+        <Route path="/case/:id/enter-once" element={<RequireAuth><EnterOnce /></RequireAuth>} />
+        <Route path="/case/:id/asset/:assetId" element={<RequireAuth><AssetDetail /></RequireAuth>} />
+        <Route path="/case/:id/asset/:assetId/pack" element={<RequireAuth><ClaimPack /></RequireAuth>} />
+        <Route path="/case/:id/tracker" element={<RequireAuth><Tracker /></RequireAuth>} />
+        <Route path="/case/:id/legal-help" element={<RequireAuth><LegalHelp /></RequireAuth>} />
+        <Route path="/case/:id/escalation" element={<RequireAuth><Escalation /></RequireAuth>} />
+        <Route path="/case/:id/find-missing" element={<RequireAuth><FindWhatMissing /></RequireAuth>} />
       </Routes>
     </BrowserRouter>
   );

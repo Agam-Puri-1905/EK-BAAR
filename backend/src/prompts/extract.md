@@ -10,6 +10,7 @@ You will receive a photograph of a financial document. Extract the information i
 2. Output **only the last 4 digits** of any account, policy, UAN, PAN, or Aadhaar number.
 3. Set `confidence` below `0.6` if the photo is blurry, cut off, or not a financial document.
 4. If the document is not a listed type, return `docType: "unknown"`.
+5. In `notes`, give one short, evidence-based reason when the document is unsupported, unclear, or a required detail is not visible. Do not guess; use an empty string when there is no useful observation.
 
 ## Output Schema
 
