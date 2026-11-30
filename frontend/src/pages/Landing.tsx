@@ -229,6 +229,19 @@ function Problem() {
   return (
     <section className="bg-ink text-white" aria-labelledby="problem-title">
       <div className="mx-auto grid max-w-page gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-28">
+        <Reveal className="lg:col-span-2">
+          <img
+            src="/papers-1600.webp"
+            srcSet="/papers-800.webp 800w, /papers-1600.webp 1600w"
+            sizes="(min-width: 1200px) 1152px, 100vw"
+            width={1600}
+            height={1067}
+            loading="lazy"
+            decoding="async"
+            alt={t('landing.papersAlt')}
+            className="aspect-[3/2] w-full rounded-2xl object-cover object-right sm:aspect-[21/9]"
+          />
+        </Reveal>
         <Reveal>
           <Eyebrow tone="light">{t('landing.problemEyebrow')}</Eyebrow>
           <h2

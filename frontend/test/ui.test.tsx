@@ -98,6 +98,14 @@ describe('Landing page', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'English' })[0]);
   });
 
+  it('shows the papers photo with alt text, responsive sizes and lazy loading', () => {
+    signedOut();
+    renderRoute('/');
+    const img = screen.getByRole('img', { name: /passbooks and folded papers/i });
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('srcset', expect.stringContaining('/papers-800.webp 800w'));
+  });
+
   it('sends unknown URLs to the landing page', () => {
     signedOut();
     renderRoute('/does-not-exist');

@@ -21,6 +21,8 @@ claim route from official rules, fills forms from details entered once, and trac
 
 **Team Intellecta** · Campus to Cloud Hackathon · Techfest 2026-27, IIT Bombay
 
+**[Open the live app →](https://d1rw8bksivldix.cloudfront.net)**
+
 </div>
 
 ---
@@ -71,7 +73,7 @@ Free. Serverless. Designed as public infrastructure.
 
 ## Architecture
 
-Fully serverless on AWS, `ap-southeast-2` (Sydney), single CDK stack.
+Fully serverless on AWS, single CDK stack. The prototype runs in `ap-southeast-2` (Sydney) for the hackathon; production is planned for `ap-south-1` (Mumbai) so family data stays in India.
 
 ```mermaid
 flowchart TB
@@ -254,11 +256,18 @@ stateDiagram-v2
 
 ## Screens
 
-Nine mobile-first screens. No desktop chrome — this is used at kitchen tables, not offices.
+A public landing page, then nine mobile-first screens for the claim journey. Built to work from 360px phones up to desktop — this is used at kitchen tables, not offices.
+
+| Route | Screen | Purpose |
+|---|---|---|
+| `/` | **Landing** | Explains the problem, how it works, the 15-day clock and privacy. One call to action: start a case. |
+| `/profile` | **Profile** | Initials avatar, name (saved to the Cognito account so it follows the user across devices), my cases (open / delete), language, sign out. |
+
+The header shows a **Sign in** link when signed out, and an initials avatar with a menu (Profile, My cases, Sign out) when signed in.
 
 | # | Screen | Purpose |
 |---|---|---|
-| 1 | **Welcome** | "We're sorry for your loss. This takes about 15 minutes." Language toggle (EN/HI). Consent. |
+| 1 | **Welcome** (`/start`) | "We're sorry for your loss. This takes about 15 minutes." Language toggle (EN/HI). Consent. |
 | 2 | **Basic Details** | Deceased's name, date of death, relationship to claimant. |
 | 3 | **Scan Papers** | Camera capture with page counter, tips overlay, thumbnail strip. |
 | 4 | **Check What We Read** | Card per document. Low-confidence fields highlighted in amber for manual correction. |
@@ -348,7 +357,7 @@ The AI reads documents and extracts data. The rules are deterministic — no hal
 |---|---|---|
 | **S3** | Static hosting + document storage (KMS, lifecycle) | 5 GB storage, 20k GET |
 | **CloudFront** | HTTPS CDN for the PWA | 1 TB transfer/month |
-| **Cognito** | Auth (email + password) | 50k MAUs |
+| **Cognito** | Auth (email + password); stores the user's display name | 50k MAUs |
 | **API Gateway** | HTTP API, JWT authorizer | 1M calls/month |
 | **Lambda** | All backend logic (Node.js 20, TS) | 1M requests, 400k GB-s |
 | **Step Functions** | Document pipeline orchestration (Standard) | 4,000 state transitions/month |
@@ -399,8 +408,8 @@ npx cdk bootstrap aws://ACCOUNT_ID/ap-southeast-2
 
 ```bash
 # Clone
-git clone https://github.com/intellecta/ek-baar.git
-cd ek-baar
+git clone https://github.com/Agam-Puri-1905/EK-BAAR.git
+cd EK-BAAR
 
 # Backend dependencies
 cd backend && npm ci && cd ..
@@ -419,9 +428,24 @@ npx cdk deploy --require-approval never
 
 ```bash
 cd frontend
-echo "VITE_API_URL=<API Gateway URL from CDK output>" > .env.local
+cat > .env.local <<EOF
+VITE_API_URL=<ApiUrl from CDK output>
+VITE_USER_POOL_ID=<UserPoolId from CDK output>
+VITE_USER_POOL_CLIENT_ID=<UserPoolClientId from CDK output>
+EOF
 npm run build
-aws s3 sync dist/ s3://<WebBucketName from CDK output> --delete
+aws s3 sync dist/ s3://<site bucket name, shown in the S3 console as ekbaarstack-sitebucket...> --delete
+```
+
+Or, once the values are filled in, run `scripts/deploy-frontend.sh` to build, upload and invalidate the CloudFront cache in one step.
+
+### Run locally and test
+
+```bash
+npm run dev --workspace frontend     # http://localhost:3000
+npm test --workspace backend         # 65 backend tests (Vitest)
+npm test --workspace frontend        # 45 frontend tests (Vitest + Testing Library)
+npm run lint                         # ESLint across the monorepo
 ```
 
 ### 7. Seed Demo Data (optional)
@@ -444,9 +468,8 @@ npx tsx time-travel.ts --case-id <caseId> --days 16
 ## Repo Layout
 
 ```
-ek-baar/
-├── SPEC.md                        # Full product specification
-├── AGENTS.md                      # AI agent instructions
+EK-BAAR/
+├── Ek Baar — Build Spec (India's Tell Us Once).pdf   # Full product specification
 ├── README.md
 │
 ├── infra/                         # CDK app (EkBaarStack)
@@ -464,10 +487,13 @@ ek-baar/
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── pages/                 # 9 screens
-│   │   ├── components/
+│   │   ├── pages/                 # Landing, Profile, Auth + 9 claim screens
+│   │   ├── components/            # Layout, UserMenu, Avatar, landing/ animations
+│   │   ├── context/               # AuthProvider (who is signed in)
+│   │   ├── utils/                 # name validation, initials, image compression
 │   │   └── i18n/                  # EN + HI translations
-│   └── public/
+│   ├── test/                      # Vitest + Testing Library
+│   └── public/                    # icons, Open Graph image, landing photos (WebP)
 │
 ├── fixtures/                      # SPECIMEN test documents
 └── scripts/                       # seed-demo.ts, time-travel.ts
@@ -490,7 +516,9 @@ Calm, respectful. This app is used during grief — no bright colours, no celebr
 | Warning | `#d4953a` | Low-confidence fields, approaching deadlines |
 | Error | `#c05c4c` | Overdue claims, validation errors |
 
-Typography: `Inter` for UI, system fallbacks. Large touch targets (min 48px). Hindi text uses `Noto Sans Devanagari`.
+Typography: `Inter` for UI, system fallbacks. Large touch targets (min 44–48px). Hindi text uses `Noto Sans Devanagari`. All text colours meet WCAG AA contrast (darker text-safe shades of the accent and success colours are used for small text).
+
+Motion (Framer Motion) only explains something — papers sorting into a claim map, a rail filling as you read the steps, the 15-day bar filling — runs once, animates only `transform` and `opacity`, and is switched off for visitors who prefer reduced motion.
 
 ---
 
