@@ -51,14 +51,21 @@ export default function Upload() {
     if (filesToProcess.length === 0) return;
 
     setPhase('compressing');
-    try {
-      const compressed = await Promise.all(filesToProcess.map((file) => compressImageFile(file)));
-      setImages((prev) => [...prev, ...compressed]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.errorGeneric'));
-    } finally {
-      setPhase('idle');
+    // Compress one photo at a time: phone cameras produce 12MP+ images and decoding several at
+    // once can exhaust mobile browser memory, which silently drops the whole selection.
+    let unreadable = 0;
+    for (const file of filesToProcess) {
+      try {
+        const compressed = await compressImageFile(file);
+        setImages((prev) => [...prev, compressed]);
+      } catch {
+        unreadable += 1;
+      }
     }
+    if (unreadable > 0) {
+      setError(t('upload.unreadable', { count: unreadable }));
+    }
+    setPhase('idle');
   };
 
   const removeImage = (index: number) => {
@@ -134,18 +141,48 @@ export default function Upload() {
           </div>
 
           <div className="mt-5">
-            <label className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/50 bg-bg px-4 py-3 text-base font-medium text-primary transition-transform duration-100 hover:border-primary active:scale-[0.97]">
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                multiple
-                disabled={isBusy}
-                onChange={(e) => void handleSelectFiles(e)}
-                className="sr-only"
-              />
-              <span>{t('upload.addPhotos')}</span>
-            </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {/* Camera: `capture` opens the camera directly (one photo at a time). */}
+              <label className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/50 bg-bg px-4 py-3 text-base font-medium text-primary transition-transform duration-100 hover:border-primary active:scale-[0.97]">
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  disabled={isBusy}
+                  onChange={(e) => void handleSelectFiles(e)}
+                  className="sr-only"
+                />
+                <span>{t('upload.takePhoto')}</span>
+              </label>
+
+              {/* Album: image/* only, so phones open their photo picker and allow many photos. */}
+              <label className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/50 bg-bg px-4 py-3 text-base font-medium text-primary transition-transform duration-100 hover:border-primary active:scale-[0.97]">
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={isBusy}
+                  onChange={(e) => void handleSelectFiles(e)}
+                  className="sr-only"
+                />
+                <span>{t('upload.choosePhotos')}</span>
+              </label>
+
+              {/* Files: listing a non-image type (octet-stream) makes Android open the full file
+                  browser (Downloads, Drive, WhatsApp...) instead of the photo picker. Only image
+                  formats stay selectable; other files are greyed out. */}
+              <label className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-primary/50 bg-bg px-4 py-3 text-base font-medium text-primary transition-transform duration-100 hover:border-primary active:scale-[0.97]">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/octet-stream"
+                  multiple
+                  disabled={isBusy}
+                  onChange={(e) => void handleSelectFiles(e)}
+                  className="sr-only"
+                />
+                <span>{t('upload.chooseFiles')}</span>
+              </label>
+            </div>
 
             <div className="mt-2.5 flex items-center justify-between text-xs text-muted">
               <span>{t('upload.pageCount', { count: images.length })}</span>
@@ -166,6 +203,8 @@ export default function Upload() {
             {error}
           </div>
         )}
+
+        {phase === 'compressing' && <ProgressPulseBar label={t('upload.compressing')} />}
 
         {phase === 'uploading' && (
           <ProgressPulseBar

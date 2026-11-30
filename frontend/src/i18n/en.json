@@ -57,7 +57,25 @@
     "resendCode": "Send code again",
     "switchToSignUp": "New here? Create an account",
     "switchToSignIn": "Already have an account? Sign in",
-    "configNotice": "Cognito sign-in is not configured in this local build yet (missing VITE_USER_POOL_ID / VITE_USER_POOL_CLIENT_ID)."
+    "configNotice": "Cognito sign-in is not configured in this local build yet (missing VITE_USER_POOL_ID / VITE_USER_POOL_CLIENT_ID).",
+    "strengthLabel": "Password strength",
+    "strength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "hint": {
+      "length": "Use 12 or more characters",
+      "mixCase": "Mix uppercase and lowercase letters",
+      "digit": "Add a number",
+      "symbol": "Add a symbol such as ! @ # ?",
+      "common": "Avoid common or predictable passwords",
+      "email": "Do not use part of your email address"
+    },
+    "verifyFirst": "Your email isn't verified yet. Enter the code we sent you, or tap “Send code again”.",
+    "resetRequired": "A password reset is required for this account. Please contact support.",
+    "signInIncomplete": "Sign-in could not be completed. Please check your details and try again."
   },
   "basicDetails": {
     "title": "Basic details",
@@ -94,7 +112,13 @@
     "uploading": "Uploading {{done}} of {{total}} photos securely...",
     "analysing": "Reading your documents and checking official claim rules...",
     "existingDocs": "Already uploaded: {{count}} document(s)",
-    "viewReview": "Review uploaded documents"
+    "viewReview": "Review uploaded documents",
+    "takePhoto": "Take a photo",
+    "choosePhotos": "Choose from album",
+    "compressing": "Preparing your photos...",
+    "unreadable": "{{count}} photo could not be read and was skipped. Please try a JPG or PNG image.",
+    "unreadable_plural": "{{count}} photos could not be read and were skipped. Please try JPG or PNG images.",
+    "chooseFiles": "Choose from files"
   },
   "review": {
     "title": "Check what we read",
@@ -112,7 +136,22 @@
     "fix": "Fix",
     "saveFix": "Save changes",
     "continueToMap": "Continue to your map",
-    "empty": "No documents uploaded yet. Go back to scan papers."
+    "empty": "No documents uploaded yet. Go back to scan papers.",
+    "summaryCounts": "{{accepted}} document(s) accepted, {{rejected}} not accepted.",
+    "rejectedHelp": "Documents that were not accepted are marked below with the reason. Please retake or re-upload them.",
+    "rejectedTitle": "Not accepted",
+    "aiObservation": "AI observation (please check):",
+    "rejectionReasons": {
+      "UNREADABLE_OUTPUT": "We could not read this file. Please retake the photo or upload a clearer copy.",
+      "NOT_A_SUPPORTED_DOCUMENT": "This does not look like a supported financial or identity document, such as a passbook, policy, EPF slip, or death certificate.",
+      "LOW_CONFIDENCE_BLURRY": "The photo is too blurry, cut off, or dark to read reliably. Retake it in good light with all four corners visible.",
+      "MISSING_INSTITUTION": "The bank, insurer, or institution name is not visible.",
+      "MISSING_IDENTIFIER": "The account, policy, or ID number is not visible in the photo.",
+      "MISSING_DEATH_CERT_FIELDS": "The death certificate must clearly show the name and date of death.",
+      "DATE_IN_FUTURE": "The date of death on the certificate appears to be in the future.",
+      "DUPLICATE_DOCUMENT": "This document appears to be a duplicate."
+    },
+    "retake": "Retake / upload again"
   },
   "pack": {
     "title": "Claim pack",

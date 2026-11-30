@@ -1,6 +1,7 @@
 import type { ExtractOutcome } from '../lib/bedrock';
 import { casePK, docSK, getCaseMeta, putEvent, updateItem } from '../lib/db';
 import { deepMask } from '../lib/mask';
+import { verifyOutcome } from '../lib/verify';
 
 export interface MaskAndSaveInput {
   caseId: string;
@@ -28,18 +29,21 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
 
     if ('data' in maskedOutcome) {
       const data = maskedOutcome.data;
+      const verdict = verifyOutcome(maskedOutcome);
+      const finalStatus = verdict.accepted ? maskedOutcome.status : 'rejected';
       await updateItem(casePK(event.caseId), docSK(item.docId), {
         docType: data.docType,
         extracted: data as unknown as Record<string, unknown>,
         confidence: data.confidence,
-        status: maskedOutcome.status,
+        status: finalStatus,
+        rejectionReasons: verdict.accepted ? [] : verdict.reasons,
         updatedAt: nowIso,
       });
 
       // Populate missing deceased details from a high-confidence death certificate
       if (
         data.docType === 'death_certificate' &&
-        maskedOutcome.status === 'read' &&
+        finalStatus === 'read' &&
         data.deathCertificate.name
       ) {
         const caseItem = await getCaseMeta(event.caseId);
@@ -62,8 +66,14 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
         PK: casePK(event.caseId),
         SK: `EVT#${nowIso}`,
         caseId: event.caseId,
-        type: maskedOutcome.status === 'read' ? 'doc_read' : 'doc_needs_review',
-        details: { docId: item.docId, docType: data.docType },
+        type: finalStatus === 'read' ? 'doc_read' : 'doc_needs_review',
+        details: {
+          docId: item.docId,
+          docType: data.docType,
+          ...(finalStatus === 'rejected'
+            ? { rejected: true, reasonCodes: verdict.reasons.map((r) => r.code) }
+            : {}),
+        },
         createdAt: nowIso,
       });
     } else {
@@ -74,7 +84,8 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
           notes: 'Model output could not be parsed; please review or retake',
         },
         confidence: 0,
-        status: 'needs_review',
+        status: 'rejected',
+        rejectionReasons: verifyOutcome(maskedOutcome).reasons,
         updatedAt: nowIso,
       });
 

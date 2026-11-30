@@ -219,13 +219,16 @@ describe('Step Functions analysis pipeline and /analyse API', () => {
 
     // 6. SaveCaseSummary
     const summary = await saveSummaryHandler({ caseId, assetIds: routed.assetIds });
-    expect(summary).toEqual({
+    expect(summary).toMatchObject({
       caseId,
       status: 'done',
       documentCount: 6,
       assetCount: 2,
-      needsReviewCount: 1,
+      acceptedCount: 4,
+      rejectedCount: 2,
     });
+    expect(summary.rejected.map((r) => r.docId).sort()).toEqual(['doc5', 'doc6']);
+    expect(summary.rejected.every((r) => r.reasons.length > 0)).toBe(true);
 
     const bundle = await getCaseBundle(caseId);
     expect(bundle.caseItem?.deceased?.name).toBe('Ramesh Kumar Sharma');
@@ -234,7 +237,8 @@ describe('Step Functions analysis pipeline and /analyse API', () => {
     const doc1 = bundle.documents.find((d) => d.docId === 'doc1');
     expect((doc1?.extracted as { notes?: string })?.notes).toBe('Account XXXXXXXX4321 verified');
     const doc5 = bundle.documents.find((d) => d.docId === 'doc5');
-    expect(doc5?.status).toBe('needs_review');
+    expect(doc5?.status).toBe('rejected');
+    expect(doc5?.rejectionReasons?.map((r) => r.code)).toContain('LOW_CONFIDENCE_BLURRY');
 
     // Re-running LoadNewDocuments finds 0 uploaded docs now
     const reload = await loadDocsHandler({ caseId });

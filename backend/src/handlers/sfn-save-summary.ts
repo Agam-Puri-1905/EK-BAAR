@@ -11,6 +11,9 @@ export interface SaveCaseSummaryOutput {
   documentCount: number;
   assetCount: number;
   needsReviewCount: number;
+  acceptedCount: number;
+  rejectedCount: number;
+  rejected: Array<{ docId: string; docType: string; reasons: string[] }>;
 }
 
 export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSummaryOutput> => {
@@ -21,6 +24,14 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
   const documentCount = bundle.documents.length;
   const assetCount = bundle.assets.length;
   const needsReviewCount = bundle.documents.filter((doc) => doc.status === 'needs_review').length;
+  const rejectedDocs = bundle.documents.filter((doc) => doc.status === 'rejected');
+  const rejectedCount = rejectedDocs.length;
+  const acceptedCount = documentCount - rejectedCount;
+  const rejected = rejectedDocs.map((doc) => ({
+    docId: doc.docId,
+    docType: doc.docType,
+    reasons: (doc.rejectionReasons ?? []).map((r) => r.message),
+  }));
 
   if (bundle.caseItem) {
     await updateItem(casePK(event.caseId), 'META', {
@@ -34,7 +45,7 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
     SK: `EVT#${nowIso}`,
     caseId: event.caseId,
     type: 'analysis_completed',
-    details: { documentCount, assetCount, needsReviewCount },
+    details: { documentCount, assetCount, needsReviewCount, acceptedCount, rejectedCount },
     createdAt: nowIso,
   });
 
@@ -54,5 +65,8 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
     documentCount,
     assetCount,
     needsReviewCount,
+    acceptedCount,
+    rejectedCount,
+    rejected,
   };
 };
