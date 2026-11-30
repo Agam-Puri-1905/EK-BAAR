@@ -21,7 +21,13 @@ const MAX_DOCS_PER_CASE = 25;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const UPLOAD_URL_TTL_SECONDS = 300;
 
-let s3Client = new S3Client({ region: process.env.AWS_REGION ?? 'ap-southeast-2' });
+// Newer AWS SDK v3 releases add `x-amz-checksum-crc32=AAAAAA==` (the checksum of an EMPTY body)
+// to presigned PUT URLs. S3 then rejects every real upload with a checksum mismatch, so only
+// compute checksums when an operation actually requires one.
+let s3Client = new S3Client({
+  region: process.env.AWS_REGION ?? 'ap-southeast-2',
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+});
 let presignUrl = (client: S3Client, command: PutObjectCommand, expiresIn: number) =>
   getSignedUrl(client, command, { expiresIn });
 

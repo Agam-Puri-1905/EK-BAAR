@@ -17,6 +17,369 @@ index 2bc4a2a..99d7e07 100644
  let presignUrl = (client: S3Client, command: PutObjectCommand, expiresIn: number) =>
    getSignedUrl(client, command, { expiresIn });
  
+diff --git a/backend/src/handlers/sfn-mask-save.ts b/backend/src/handlers/sfn-mask-save.ts
+index 824d773..1bd5428 100644
+--- a/backend/src/handlers/sfn-mask-save.ts
++++ b/backend/src/handlers/sfn-mask-save.ts
+@@ -1,6 +1,7 @@
+ import type { ExtractOutcome } from '../lib/bedrock';
+ import { casePK, docSK, getCaseMeta, putEvent, updateItem } from '../lib/db';
+ import { deepMask } from '../lib/mask';
++import { verifyOutcome } from '../lib/verify';
+ 
+ export interface MaskAndSaveInput {
+   caseId: string;
+@@ -28,18 +29,21 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
+ 
+     if ('data' in maskedOutcome) {
+       const data = maskedOutcome.data;
++      const verdict = verifyOutcome(maskedOutcome);
++      const finalStatus = verdict.accepted ? maskedOutcome.status : 'rejected';
+       await updateItem(casePK(event.caseId), docSK(item.docId), {
+         docType: data.docType,
+         extracted: data as unknown as Record<string, unknown>,
+         confidence: data.confidence,
+-        status: maskedOutcome.status,
++        status: finalStatus,
++        rejectionReasons: verdict.accepted ? [] : verdict.reasons,
+         updatedAt: nowIso,
+       });
+ 
+       // Populate missing deceased details from a high-confidence death certificate
+       if (
+         data.docType === 'death_certificate' &&
+-        maskedOutcome.status === 'read' &&
++        finalStatus === 'read' &&
+         data.deathCertificate.name
+       ) {
+         const caseItem = await getCaseMeta(event.caseId);
+@@ -62,8 +66,14 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
+         PK: casePK(event.caseId),
+         SK: `EVT#${nowIso}`,
+         caseId: event.caseId,
+-        type: maskedOutcome.status === 'read' ? 'doc_read' : 'doc_needs_review',
+-        details: { docId: item.docId, docType: data.docType },
++        type: finalStatus === 'read' ? 'doc_read' : 'doc_needs_review',
++        details: {
++          docId: item.docId,
++          docType: data.docType,
++          ...(finalStatus === 'rejected'
++            ? { rejected: true, reasonCodes: verdict.reasons.map((r) => r.code) }
++            : {}),
++        },
+         createdAt: nowIso,
+       });
+     } else {
+@@ -74,7 +84,8 @@ export const handler = async (event: MaskAndSaveInput): Promise<MaskAndSaveOutpu
+           notes: 'Model output could not be parsed; please review or retake',
+         },
+         confidence: 0,
+-        status: 'needs_review',
++        status: 'rejected',
++        rejectionReasons: verifyOutcome(maskedOutcome).reasons,
+         updatedAt: nowIso,
+       });
+ 
+diff --git a/backend/src/handlers/sfn-save-summary.ts b/backend/src/handlers/sfn-save-summary.ts
+index c6b3e93..9a1a0de 100644
+--- a/backend/src/handlers/sfn-save-summary.ts
++++ b/backend/src/handlers/sfn-save-summary.ts
+@@ -11,6 +11,9 @@ export interface SaveCaseSummaryOutput {
+   documentCount: number;
+   assetCount: number;
+   needsReviewCount: number;
++  acceptedCount: number;
++  rejectedCount: number;
++  rejected: Array<{ docId: string; docType: string; reasons: string[] }>;
+ }
+ 
+ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSummaryOutput> => {
+@@ -21,6 +24,14 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
+   const documentCount = bundle.documents.length;
+   const assetCount = bundle.assets.length;
+   const needsReviewCount = bundle.documents.filter((doc) => doc.status === 'needs_review').length;
++  const rejectedDocs = bundle.documents.filter((doc) => doc.status === 'rejected');
++  const rejectedCount = rejectedDocs.length;
++  const acceptedCount = documentCount - rejectedCount;
++  const rejected = rejectedDocs.map((doc) => ({
++    docId: doc.docId,
++    docType: doc.docType,
++    reasons: (doc.rejectionReasons ?? []).map((r) => r.message),
++  }));
+ 
+   if (bundle.caseItem) {
+     await updateItem(casePK(event.caseId), 'META', {
+@@ -34,7 +45,7 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
+     SK: `EVT#${nowIso}`,
+     caseId: event.caseId,
+     type: 'analysis_completed',
+-    details: { documentCount, assetCount, needsReviewCount },
++    details: { documentCount, assetCount, needsReviewCount, acceptedCount, rejectedCount },
+     createdAt: nowIso,
+   });
+ 
+@@ -54,5 +65,8 @@ export const handler = async (event: SaveCaseSummaryInput): Promise<SaveCaseSumm
+     documentCount,
+     assetCount,
+     needsReviewCount,
++    acceptedCount,
++    rejectedCount,
++    rejected,
+   };
+ };
+diff --git a/backend/src/lib/types.ts b/backend/src/lib/types.ts
+index 1fb8673..dd6cffb 100644
+--- a/backend/src/lib/types.ts
++++ b/backend/src/lib/types.ts
+@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi';
+ 
+ export type CaseStatus = 'active' | 'completed' | 'deleted';
+ 
+-export type DocumentStatus = 'uploaded' | 'read' | 'needs_review' | 'confirmed';
++export type DocumentStatus = 'uploaded' | 'read' | 'needs_review' | 'confirmed' | 'rejected';
+ 
+ export type AssetKind =
+   | 'bank_deposit'
+@@ -79,6 +79,8 @@ export interface DocumentItem {
+   docType: string;
+   extracted?: Record<string, unknown>;
+   confidence?: number;
++  /** Set when status is 'rejected': why the document failed verification. */
++  rejectionReasons?: Array<{ code: string; message: string }>;
+   status: DocumentStatus;
+   createdAt: string;
+   updatedAt: string;
+diff --git a/backend/src/lib/verify.ts b/backend/src/lib/verify.ts
+new file mode 100644
+index 0000000..58e78fd
+--- /dev/null
++++ b/backend/src/lib/verify.ts
+@@ -0,0 +1,122 @@
++import type { ExtractOutcome, ExtractionResult } from './bedrock';
++
++export type RejectionCode =
++  | 'UNREADABLE_OUTPUT'
++  | 'NOT_A_SUPPORTED_DOCUMENT'
++  | 'LOW_CONFIDENCE_BLURRY'
++  | 'MISSING_INSTITUTION'
++  | 'MISSING_IDENTIFIER'
++  | 'MISSING_DEATH_CERT_FIELDS'
++  | 'DATE_IN_FUTURE'
++  | 'DUPLICATE_DOCUMENT';
++
++export interface RejectionReason {
++  code: RejectionCode;
++  message: string;
++}
++
++export interface VerificationResult {
++  accepted: boolean;
++  reasons: RejectionReason[];
++}
++
++export const MIN_CONFIDENCE = 0.6;
++
++/** Doc types that must show an institution and an account/policy/ID number. */
++const NEEDS_INSTITUTION = new Set([
++  'bank_passbook',
++  'bank_statement',
++  'fd_receipt',
++  'rd_receipt',
++  'locker_agreement',
++  'lic_bond',
++  'lic_premium_receipt',
++  'epf_slip',
++  'ppo',
++  'pension_slip',
++  'mutual_fund_statement',
++  'share_certificate',
++  'demat_statement',
++]);
++
++const NEEDS_IDENTIFIER = new Set([...NEEDS_INSTITUTION, 'electricity_bill', 'lpg_connection']);
++
++function reject(code: RejectionCode, message: string): RejectionReason {
++  return { code, message };
++}
++
++function isFutureDate(value: string, now: Date): boolean {
++  const t = Date.parse(value);
++  return Number.isFinite(t) && t > now.getTime();
++}
++
++/**
++ * Decide whether an extracted document is good enough to enter the claim pipeline.
++ * Pure function: no I/O, easy to unit test. Every failed check adds a human-readable reason
++ * so the user can be told exactly what to fix or retake.
++ */
++export function verifyExtraction(data: ExtractionResult, now: Date = new Date()): VerificationResult {
++  const reasons: RejectionReason[] = [];
++
++  if (data.docType === 'unknown' || data.docType === 'other') {
++    reasons.push(
++      reject(
++        'NOT_A_SUPPORTED_DOCUMENT',
++        'This does not look like a supported financial or identity document (passbook, policy, EPF slip, death certificate, etc.).',
++      ),
++    );
++  }
++
++  if (data.confidence < MIN_CONFIDENCE) {
++    reasons.push(
++      reject(
++        'LOW_CONFIDENCE_BLURRY',
++        'The photo is too blurry, cut off or dark to read reliably. Please retake it in good light with all four corners visible.',
++      ),
++    );
++  }
++
++  if (NEEDS_INSTITUTION.has(data.docType) && !data.institution.name.trim()) {
++    reasons.push(reject('MISSING_INSTITUTION', 'The bank / insurer / institution name is not visible.'));
++  }
++
++  if (NEEDS_IDENTIFIER.has(data.docType) && !data.identifierLast4.trim()) {
++    reasons.push(
++      reject('MISSING_IDENTIFIER', 'The account, policy or ID number is not visible in the photo.'),
++    );
++  }
++
++  if (data.docType === 'death_certificate') {
++    const dc = data.deathCertificate;
++    if (!dc.name.trim() || !dc.dateOfDeath.trim()) {
++      reasons.push(
++        reject(
++          'MISSING_DEATH_CERT_FIELDS',
++          'The death certificate must clearly show the name and date of death.',
++        ),
++      );
++    } else if (isFutureDate(dc.dateOfDeath, now)) {
++      reasons.push(reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'));
++    }
++  }
++
++  return { accepted: reasons.length === 0, reasons };
++}
++
++export function verifyOutcome(
++  outcome: ExtractOutcome,
++  now: Date = new Date(),
++): VerificationResult {
++  if (!('data' in outcome)) {
++    return {
++      accepted: false,
++      reasons: [
++        reject(
++          'UNREADABLE_OUTPUT',
++          'We could not read this file at all. Please retake the photo or upload a clearer copy.',
++        ),
++      ],
++    };
++  }
++  return verifyExtraction(outcome.data, now);
++}
+diff --git a/backend/test/pipeline.test.ts b/backend/test/pipeline.test.ts
+index 9e88141..7445187 100644
+--- a/backend/test/pipeline.test.ts
++++ b/backend/test/pipeline.test.ts
+@@ -219,13 +219,16 @@ describe('Step Functions analysis pipeline and /analyse API', () => {
+ 
+     // 6. SaveCaseSummary
+     const summary = await saveSummaryHandler({ caseId, assetIds: routed.assetIds });
+-    expect(summary).toEqual({
++    expect(summary).toMatchObject({
+       caseId,
+       status: 'done',
+       documentCount: 6,
+       assetCount: 2,
+-      needsReviewCount: 1,
++      acceptedCount: 4,
++      rejectedCount: 2,
+     });
++    expect(summary.rejected.map((r) => r.docId).sort()).toEqual(['doc5', 'doc6']);
++    expect(summary.rejected.every((r) => r.reasons.length > 0)).toBe(true);
+ 
+     const bundle = await getCaseBundle(caseId);
+     expect(bundle.caseItem?.deceased?.name).toBe('Ramesh Kumar Sharma');
+@@ -234,7 +237,8 @@ describe('Step Functions analysis pipeline and /analyse API', () => {
+     const doc1 = bundle.documents.find((d) => d.docId === 'doc1');
+     expect((doc1?.extracted as { notes?: string })?.notes).toBe('Account XXXXXXXX4321 verified');
+     const doc5 = bundle.documents.find((d) => d.docId === 'doc5');
+-    expect(doc5?.status).toBe('needs_review');
++    expect(doc5?.status).toBe('rejected');
++    expect(doc5?.rejectionReasons?.map((r) => r.code)).toContain('LOW_CONFIDENCE_BLURRY');
+ 
+     // Re-running LoadNewDocuments finds 0 uploaded docs now
+     const reload = await loadDocsHandler({ caseId });
+diff --git a/backend/test/verify.test.ts b/backend/test/verify.test.ts
+new file mode 100644
+index 0000000..025d391
+--- /dev/null
++++ b/backend/test/verify.test.ts
+@@ -0,0 +1,64 @@
++import { describe, expect, it } from 'vitest';
++import type { ExtractionResult } from '../src/lib/bedrock';
++import { verifyExtraction, verifyOutcome } from '../src/lib/verify';
++
++const base: ExtractionResult = {
++  docType: 'bank_passbook',
++  confidence: 0.9,
++  language: 'en',
++  institution: { name: 'SBI', branch: 'Pune', ifsc: '' },
++  holderNames: ['A Kumar'],
++  identifierLast4: '1234',
++  identifierKind: 'account',
++  nominee: { printed: 'yes', name: 'B Kumar' },
++  jointHolders: 'no',
++  amounts: [],
++  dates: [],
++  deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' },
++  notes: '',
++};
++
++describe('verifyExtraction', () => {
++  it('accepts a clear passbook', () => {
++    expect(verifyExtraction(base)).toEqual({ accepted: true, reasons: [] });
++  });
++
++  it('rejects blurry photos', () => {
++    const r = verifyExtraction({ ...base, confidence: 0.3 });
++    expect(r.accepted).toBe(false);
++    expect(r.reasons.map((x) => x.code)).toContain('LOW_CONFIDENCE_BLURRY');
++  });
++
++  it('rejects unsupported documents', () => {
++    const r = verifyExtraction({ ...base, docType: 'unknown' });
++    expect(r.reasons.map((x) => x.code)).toContain('NOT_A_SUPPORTED_DOCUMENT');
++  });
++
++  it('rejects missing institution and identifier, listing both reasons', () => {
++    const r = verifyExtraction({
++      ...base,
++      institution: { name: '', branch: '', ifsc: '' },
++      identifierLast4: '',
++    });
++    expect(r.reasons.map((x) => x.code)).toEqual(['MISSING_INSTITUTION', 'MISSING_IDENTIFIER']);
++  });
++
++  it('rejects incomplete or future-dated death certificates', () => {
++    const dc = { ...base, docType: 'death_certificate' as const };
++    expect(
++      verifyExtraction({ ...dc, deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' } })
++        .reasons[0].code,
++    ).toBe('MISSING_DEATH_CERT_FIELDS');
++    expect(
++      verifyExtraction(
++        { ...dc, deathCertificate: { name: 'A', dateOfDeath: '2999-01-01', registrationNo: '' } },
++        new Date('2026-11-30'),
++      ).reasons[0].code,
++    ).toBe('DATE_IN_FUTURE');
++  });
++
++  it('rejects unparseable model output', () => {
++    const r = verifyOutcome({ status: 'needs_review', raw: 'garbage' });
++    expect(r.reasons[0].code).toBe('UNREADABLE_OUTPUT');
++  });
++});
 diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
 index 34a6a0b..3b187c9 100644
 --- a/frontend/src/App.tsx
@@ -58,6 +421,52 @@ index 34a6a0b..3b187c9 100644
        </Routes>
      </BrowserRouter>
    );
+diff --git a/frontend/src/api.ts b/frontend/src/api.ts
+index 4a3fa01..c39abed 100644
+--- a/frontend/src/api.ts
++++ b/frontend/src/api.ts
+@@ -51,7 +51,8 @@ export interface DocumentRecord {
+   docType: string;
+   extracted?: ExtractedDocumentData;
+   confidence?: number;
+-  status: 'uploaded' | 'read' | 'needs_review' | 'confirmed';
++  status: 'uploaded' | 'read' | 'needs_review' | 'confirmed' | 'rejected';
++  rejectionReasons?: Array<{ code: string; message: string }>;
+   createdAt: string;
+   updatedAt: string;
+ }
+@@ -210,7 +211,9 @@ export async function uploadBlobToS3(
+     body: blob,
+   });
+   if (!res.ok) {
+-    throw new Error(`Upload failed (${res.status})`);
++    throw new Error(
++      `Upload to storage failed (${res.status}). The upload link was rejected by S3 — redeploy the backend and try again.`,
++    );
+   }
+ }
+ 
+@@ -230,6 +233,8 @@ export async function pollAnalysis(
+     documentCount: number;
+     assetCount: number;
+     needsReviewCount: number;
++    acceptedCount?: number;
++    rejectedCount?: number;
+   };
+ }> {
+   return apiFetch(`/cases/${caseId}/analyse/${executionId}`);
+@@ -311,7 +316,10 @@ export async function synthesizeSpeech(
+   });
+ }
+ 
+-export async function getEscalation(caseId: string, assetId: string): Promise<{
++export async function getEscalation(
++  caseId: string,
++  assetId: string,
++): Promise<{
+   assetId: string;
+   status: string;
+   stage: string;
 diff --git a/frontend/src/auth.ts b/frontend/src/auth.ts
 index 67409bb..e42769f 100644
 --- a/frontend/src/auth.ts
@@ -264,7 +673,7 @@ index 0000000..781efdc
 +  return <>{children}</>;
 +}
 diff --git a/frontend/src/i18n/en.json b/frontend/src/i18n/en.json
-index 01676e4..e972afe 100644
+index 01676e4..3455893 100644
 --- a/frontend/src/i18n/en.json
 +++ b/frontend/src/i18n/en.json
 @@ -57,7 +57,22 @@
@@ -305,8 +714,21 @@ index 01676e4..e972afe 100644
    },
    "review": {
      "title": "Check what we read",
+@@ -112,7 +132,11 @@
+     "fix": "Fix",
+     "saveFix": "Save changes",
+     "continueToMap": "Continue to your map",
+-    "empty": "No documents uploaded yet. Go back to scan papers."
++    "empty": "No documents uploaded yet. Go back to scan papers.",
++    "summaryCounts": "{{accepted}} document(s) accepted, {{rejected}} not accepted.",
++    "rejectedHelp": "Documents that were not accepted are marked below with the reason. Please retake or re-upload them.",
++    "rejectedTitle": "Not accepted",
++    "retake": "Retake / upload again"
+   },
+   "pack": {
+     "title": "Claim pack",
 diff --git a/frontend/src/i18n/hi.json b/frontend/src/i18n/hi.json
-index e365a73..5c74e79 100644
+index e365a73..ba7579b 100644
 --- a/frontend/src/i18n/hi.json
 +++ b/frontend/src/i18n/hi.json
 @@ -57,7 +57,22 @@
@@ -347,6 +769,19 @@ index e365a73..5c74e79 100644
    },
    "review": {
      "title": "हमने जो पढ़ा उसे जाँचें",
+@@ -112,7 +132,11 @@
+     "fix": "सुधारें",
+     "saveFix": "बदलाव सहेजें",
+     "continueToMap": "मानचित्र पर आगे बढ़ें",
+-    "empty": "अभी कोई दस्तावेज़ अपलोड नहीं हुआ है। कागज़ स्कैन करने के लिए पीछे जाएँ।"
++    "empty": "अभी कोई दस्तावेज़ अपलोड नहीं हुआ है। कागज़ स्कैन करने के लिए पीछे जाएँ।",
++    "summaryCounts": "{{accepted}} दस्तावेज़ स्वीकार किए गए, {{rejected}} स्वीकार नहीं किए गए।",
++    "rejectedHelp": "जो दस्तावेज़ स्वीकार नहीं हुए उन पर कारण लिखा है। कृपया उन्हें दोबारा खींचकर अपलोड करें।",
++    "rejectedTitle": "स्वीकार नहीं किया गया",
++    "retake": "दोबारा फोटो लें / अपलोड करें"
+   },
+   "pack": {
+     "title": "दावा पैक",
 diff --git a/frontend/src/pages/Auth.tsx b/frontend/src/pages/Auth.tsx
 index e161952..225153c 100644
 --- a/frontend/src/pages/Auth.tsx
@@ -419,6 +854,124 @@ index e161952..225153c 100644
                </div>
              </>
            ) : (
+diff --git a/frontend/src/pages/Review.tsx b/frontend/src/pages/Review.tsx
+index 5e6ff3b..2a78b6b 100644
+--- a/frontend/src/pages/Review.tsx
++++ b/frontend/src/pages/Review.tsx
+@@ -93,6 +93,8 @@ export default function Review() {
+     }
+   };
+ 
++  const rejectedDocs = documents.filter((d) => d.status === 'rejected');
++
+   return (
+     <Layout>
+       <div className="space-y-5">
+@@ -106,6 +108,21 @@ export default function Review() {
+           </div>
+         </section>
+ 
++        {!loading && rejectedDocs.length > 0 && (
++          <div
++            role="alert"
++            className="rounded-xl border border-error/40 bg-error/10 p-4 text-sm text-error"
++          >
++            <p className="font-semibold">
++              {t('review.summaryCounts', {
++                accepted: documents.length - rejectedDocs.length,
++                rejected: rejectedDocs.length,
++              })}
++            </p>
++            <p className="mt-1 text-text">{t('review.rejectedHelp')}</p>
++          </div>
++        )}
++
+         {error && (
+           <div
+             role="alert"
+@@ -131,9 +148,11 @@ export default function Review() {
+ 
+         <div className="space-y-3">
+           {documents.map((doc, idx) => {
++            const isRejected = doc.status === 'rejected';
+             const isLowConfidence =
+-              doc.status === 'needs_review' ||
+-              (typeof doc.confidence === 'number' && doc.confidence < 0.6);
++              !isRejected &&
++              (doc.status === 'needs_review' ||
++                (typeof doc.confidence === 'number' && doc.confidence < 0.6));
+             const isEditing = editingId === doc.docId;
+             const nomineeVal = doc.extracted?.nominee?.printed ?? 'unclear';
+             const nomineeLabel =
+@@ -148,7 +167,11 @@ export default function Review() {
+                 key={doc.docId}
+                 style={{ animationDelay: `${idx * 50}ms` }}
+                 className={`card-reveal rounded-xl border p-5 shadow-sm ${
+-                  isLowConfidence ? 'border-warning bg-warning/10' : 'border-border bg-card-bg'
++                  isRejected
++                    ? 'border-error/50 bg-error/10'
++                    : isLowConfidence
++                      ? 'border-warning bg-warning/10'
++                      : 'border-border bg-card-bg'
+                 }`}
+               >
+                 <div className="flex items-start justify-between gap-3">
+@@ -167,6 +190,23 @@ export default function Review() {
+                   )}
+                 </div>
+ 
++                {isRejected && (
++                  <div className="mt-2 rounded-lg bg-error/15 px-3 py-2 text-xs text-text">
++                    <p className="font-semibold text-error">{t('review.rejectedTitle')}</p>
++                    <ul className="mt-1 list-disc space-y-1 pl-4">
++                      {(doc.rejectionReasons ?? []).map((r) => (
++                        <li key={r.code}>{r.message}</li>
++                      ))}
++                    </ul>
++                    <Link
++                      to={`/case/${caseId}/upload`}
++                      className="mt-2 inline-block font-medium text-primary underline"
++                    >
++                      {t('review.retake')}
++                    </Link>
++                  </div>
++                )}
++
+                 {isLowConfidence && (
+                   <p className="mt-2 rounded-lg bg-warning/20 px-3 py-2 text-xs font-medium text-text">
+                     {t('review.lowConfidence')}
+@@ -198,7 +238,7 @@ export default function Review() {
+                 </dl>
+ 
+                 <div className="mt-4 flex flex-wrap gap-2">
+-                  {doc.status !== 'confirmed' && (
++                  {doc.status !== 'confirmed' && !isRejected && (
+                     <button
+                       type="button"
+                       disabled={savingId === doc.docId}
+@@ -208,13 +248,15 @@ export default function Review() {
+                       {t('review.looksRight')}
+                     </button>
+                   )}
+-                  <button
+-                    type="button"
+-                    onClick={() => openEditor(doc)}
+-                    className="min-h-[44px] rounded-lg border border-border bg-white px-4 text-sm font-medium text-text transition-transform duration-100 active:scale-[0.97]"
+-                  >
+-                    {isEditing ? t('common.cancel') : t('review.fix')}
+-                  </button>
++                  {!isRejected && (
++                    <button
++                      type="button"
++                      onClick={() => openEditor(doc)}
++                      className="min-h-[44px] rounded-lg border border-border bg-white px-4 text-sm font-medium text-text transition-transform duration-100 active:scale-[0.97]"
++                    >
++                      {isEditing ? t('common.cancel') : t('review.fix')}
++                    </button>
++                  )}
+                 </div>
+ 
+                 <div
 diff --git a/frontend/src/pages/Upload.tsx b/frontend/src/pages/Upload.tsx
 index eb971eb..53d81b2 100644
 --- a/frontend/src/pages/Upload.tsx

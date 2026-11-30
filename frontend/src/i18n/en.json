@@ -57,7 +57,25 @@
     "resendCode": "Send code again",
     "switchToSignUp": "New here? Create an account",
     "switchToSignIn": "Already have an account? Sign in",
-    "configNotice": "Cognito sign-in is not configured in this local build yet (missing VITE_USER_POOL_ID / VITE_USER_POOL_CLIENT_ID)."
+    "configNotice": "Cognito sign-in is not configured in this local build yet (missing VITE_USER_POOL_ID / VITE_USER_POOL_CLIENT_ID).",
+    "strengthLabel": "Password strength",
+    "strength": {
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong"
+    },
+    "hint": {
+      "length": "Use 12 or more characters",
+      "mixCase": "Mix uppercase and lowercase letters",
+      "digit": "Add a number",
+      "symbol": "Add a symbol such as ! @ # ?",
+      "common": "Avoid common or predictable passwords",
+      "email": "Do not use part of your email address"
+    },
+    "verifyFirst": "Your email isn't verified yet. Enter the code we sent you, or tap “Send code again”.",
+    "resetRequired": "A password reset is required for this account. Please contact support.",
+    "signInIncomplete": "Sign-in could not be completed. Please check your details and try again."
   },
   "basicDetails": {
     "title": "Basic details",
@@ -94,7 +112,13 @@
     "uploading": "Uploading {{done}} of {{total}} photos securely...",
     "analysing": "Reading your documents and checking official claim rules...",
     "existingDocs": "Already uploaded: {{count}} document(s)",
-    "viewReview": "Review uploaded documents"
+    "viewReview": "Review uploaded documents",
+    "takePhoto": "Take a photo",
+    "choosePhotos": "Choose from album",
+    "compressing": "Preparing your photos...",
+    "unreadable": "{{count}} photo could not be read and was skipped. Please try a JPG or PNG image.",
+    "unreadable_plural": "{{count}} photos could not be read and were skipped. Please try JPG or PNG images.",
+    "chooseFiles": "Choose from files"
   },
   "review": {
     "title": "Check what we read",

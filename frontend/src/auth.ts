@@ -8,6 +8,8 @@ import {
   signOut,
   signUp,
 } from 'aws-amplify/auth';
+import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
+import { sessionStorage as amplifySessionStorage, sharedInMemoryStorage } from 'aws-amplify/utils';
 
 const USER_POOL_ID = import.meta.env.VITE_USER_POOL_ID || '';
 const USER_POOL_CLIENT_ID = import.meta.env.VITE_USER_POOL_CLIENT_ID || '';
@@ -15,6 +17,34 @@ const USER_POOL_CLIENT_ID = import.meta.env.VITE_USER_POOL_CLIENT_ID || '';
 export function isCognitoConfigured(): boolean {
   return Boolean(USER_POOL_ID && USER_POOL_CLIENT_ID);
 }
+
+/**
+ * Where Cognito tokens are kept in the browser.
+ *  - true : in memory only. The user is signed out on refresh AND when the tab/browser closes.
+ *  - false: sessionStorage. The user stays signed in across refreshes, but is signed out as soon
+ *           as the tab/browser is closed.
+ * Amplify's default (localStorage) keeps people signed in for ~30 days, which we do not want.
+ */
+const SIGN_OUT_ON_REFRESH = true;
+
+cognitoUserPoolsTokenProvider.setKeyValueStorage(
+  SIGN_OUT_ON_REFRESH ? sharedInMemoryStorage : amplifySessionStorage,
+);
+
+/** Remove tokens left in localStorage by earlier builds so those users are signed out too. */
+function clearLegacySession(): void {
+  try {
+    localStorage.removeItem('ek-baar-token');
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('CognitoIdentityServiceProvider.')) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Storage can be unavailable (private mode / blocked); nothing to clean up then.
+  }
+}
+clearLegacySession();
 
 if (isCognitoConfigured()) {
   Amplify.configure({
@@ -27,48 +57,63 @@ if (isCognitoConfigured()) {
   });
 }
 
-const TOKEN_STORAGE_KEY = 'ek-baar-token';
-
 export async function getAuthToken(): Promise<string | null> {
-  if (isCognitoConfigured()) {
-    try {
-      const session = await fetchAuthSession();
-      const idToken = session.tokens?.idToken?.toString() ?? null;
-      if (idToken) {
-        localStorage.setItem(TOKEN_STORAGE_KEY, idToken);
-        return idToken;
-      }
-    } catch {
-      // Fall through to stored token check
-    }
+  if (!isCognitoConfigured()) return null;
+  try {
+    const session = await fetchAuthSession();
+    return session.tokens?.idToken?.toString() ?? null;
+  } catch {
+    return null;
   }
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
 export async function isAuthenticated(): Promise<boolean> {
-  if (isCognitoConfigured()) {
-    try {
-      await getCurrentUser();
-      const token = await getAuthToken();
-      return Boolean(token);
-    } catch {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-      return false;
-    }
+  if (!isCognitoConfigured()) return false;
+  try {
+    await getCurrentUser();
+    return Boolean(await getAuthToken());
+  } catch {
+    return false;
   }
-  return Boolean(localStorage.getItem(TOKEN_STORAGE_KEY));
 }
 
-export async function loginWithEmail(email: string, password: string): Promise<void> {
+export type LoginResult = 'signed_in' | 'needs_confirmation';
+
+/**
+ * Signs in with email + password. Only returns 'signed_in' when Cognito really issued a session.
+ *
+ * Amplify's signIn() does NOT throw for an unverified email (CONFIRM_SIGN_UP) or a required
+ * password reset: it resolves with `isSignedIn: false` and a next step. Ignoring that result
+ * made the UI behave as if any password had worked, so every outcome is checked here.
+ */
+export async function loginWithEmail(email: string, password: string): Promise<LoginResult> {
   if (!isCognitoConfigured()) {
     throw new Error('AUTH_NOT_CONFIGURED');
   }
-  await signIn({ username: email.trim(), password });
-  const session = await fetchAuthSession();
-  const idToken = session.tokens?.idToken?.toString();
-  if (idToken) {
-    localStorage.setItem(TOKEN_STORAGE_KEY, idToken);
+  // signIn() refuses to run while a session exists, and a stale session must never mask a
+  // failed attempt, so always start from a signed-out state.
+  try {
+    await signOut();
+  } catch {
+    // Already signed out.
   }
+
+  const { isSignedIn, nextStep } = await signIn({ username: email.trim(), password });
+
+  if (nextStep.signInStep === 'CONFIRM_SIGN_UP') {
+    return 'needs_confirmation';
+  }
+  if (nextStep.signInStep === 'RESET_PASSWORD') {
+    throw new Error('RESET_PASSWORD_REQUIRED');
+  }
+  if (!isSignedIn || nextStep.signInStep !== 'DONE') {
+    throw new Error('SIGN_IN_INCOMPLETE');
+  }
+  // Defence in depth: only report success if we actually hold a token.
+  if (!(await getAuthToken())) {
+    throw new Error('SIGN_IN_INCOMPLETE');
+  }
+  return 'signed_in';
 }
 
 export async function registerWithEmail(
@@ -106,7 +151,7 @@ export async function resendVerificationCode(email: string): Promise<void> {
 }
 
 export async function logout(): Promise<void> {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
+  clearLegacySession();
   if (isCognitoConfigured()) {
     try {
       await signOut();
