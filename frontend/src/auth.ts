@@ -2,12 +2,15 @@ import { Amplify } from 'aws-amplify';
 import {
   confirmSignUp,
   fetchAuthSession,
+  fetchUserAttributes,
   getCurrentUser,
   resendSignUpCode,
   signIn,
   signOut,
   signUp,
+  updateUserAttributes,
 } from 'aws-amplify/auth';
+import { validateDisplayName } from './utils/profile';
 import { cognitoUserPoolsTokenProvider } from 'aws-amplify/auth/cognito';
 import { sessionStorage as amplifySessionStorage, sharedInMemoryStorage } from 'aws-amplify/utils';
 
@@ -148,6 +151,63 @@ export async function resendVerificationCode(email: string): Promise<void> {
     throw new Error('AUTH_NOT_CONFIGURED');
   }
   await resendSignUpCode({ username: email.trim() });
+}
+
+export type UserRole = 'family' | 'helper';
+
+export interface UserProfile {
+  sub: string;
+  email: string;
+  /** Saved on the Cognito account (standard `name` attribute), so it follows the user across devices. */
+  name: string;
+  emailVerified: boolean;
+  /** Saved on this device only: Cognito has no matching standard attribute. */
+  role: UserRole;
+}
+
+const ROLE_KEY = 'ek-baar-role';
+
+export function getRolePreference(): UserRole {
+  try {
+    return localStorage.getItem(ROLE_KEY) === 'helper' ? 'helper' : 'family';
+  } catch {
+    return 'family';
+  }
+}
+
+export function saveRolePreference(role: UserRole): void {
+  try {
+    localStorage.setItem(ROLE_KEY, role);
+  } catch {
+    // Storage blocked (private mode): the choice simply isn't remembered.
+  }
+}
+
+/** Returns the signed-in user's profile, or null when signed out. */
+export async function getUserProfile(): Promise<UserProfile | null> {
+  if (!isCognitoConfigured()) return null;
+  try {
+    const user = await getCurrentUser();
+    const attrs = await fetchUserAttributes();
+    return {
+      sub: attrs.sub ?? user.userId,
+      email: attrs.email ?? user.signInDetails?.loginId ?? '',
+      name: attrs.name ?? '',
+      emailVerified: attrs.email_verified === 'true',
+      role: getRolePreference(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Validates and saves the display name to the user's Cognito account. Returns the saved name. */
+export async function updateDisplayName(rawName: string): Promise<string> {
+  const result = validateDisplayName(rawName);
+  if (!result.ok) throw new Error(result.error);
+  if (!isCognitoConfigured()) throw new Error('AUTH_NOT_CONFIGURED');
+  await updateUserAttributes({ userAttributes: { name: result.value } });
+  return result.value;
 }
 
 export async function logout(): Promise<void> {

@@ -13,6 +13,10 @@
   --muted: #6b6b6b;
   --border: #e2ddd5;
   --card-bg: #ffffff;
+  --accent-text: #8a5d1a;
+  --success-text: #3d6b51;
+  --ink: #14283f;
+  --paper: #f3efe7;
 
   /* Aliases matching Design System tokens */
   --color-primary: var(--primary);
@@ -36,6 +40,21 @@ body {
   padding: 0;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @keyframes screenFadeSlide {
