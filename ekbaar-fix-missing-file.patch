@@ -1,0 +1,189 @@
+diff --git a/backend/src/handlers/sfn-extract.ts b/backend/src/handlers/sfn-extract.ts
+index 77cbdf9..2502b37 100644
+--- a/backend/src/handlers/sfn-extract.ts
++++ b/backend/src/handlers/sfn-extract.ts
+@@ -21,7 +21,19 @@ export const handler = async (event: ExtractDocumentInput): Promise<ExtractDocum
+     throw new Error('DOCUMENTS_BUCKET is not configured');
+   }
+ 
+-  const outcome = await extractDocumentFromS3(bucket, event.s3Key);
++  let outcome: ExtractOutcome;
++  try {
++    outcome = await extractDocumentFromS3(bucket, event.s3Key);
++  } catch (err) {
++    const name = err instanceof Error ? err.name : '';
++    if (name === 'NoSuchKey' || name === 'NotFound') {
++      // The upload never completed (or the 24h lifecycle deleted it). Don't fail the whole
++      // pipeline for every other document; flag just this one so the user can re-upload it.
++      outcome = { status: 'needs_review', raw: '', fileMissing: true };
++    } else {
++      throw err;
++    }
++  }
+ 
+   console.log(
+     JSON.stringify({
+diff --git a/backend/src/lib/bedrock.ts b/backend/src/lib/bedrock.ts
+index 99d3003..a3bf2b4 100644
+--- a/backend/src/lib/bedrock.ts
++++ b/backend/src/lib/bedrock.ts
+@@ -93,6 +93,8 @@ export type ExtractOutcome =
+   | {
+       status: 'needs_review';
+       raw: string;
++      /** True when the S3 object for this document does not exist (upload never completed or expired). */
++      fileMissing?: boolean;
+     };
+ 
+ let bedrockClient = new BedrockRuntimeClient({
+diff --git a/backend/src/lib/verify.ts b/backend/src/lib/verify.ts
+index 59d0c15..0e68f2a 100644
+--- a/backend/src/lib/verify.ts
++++ b/backend/src/lib/verify.ts
+@@ -1,6 +1,7 @@
+ import type { ExtractOutcome, ExtractionResult } from './bedrock';
+ 
+ export type RejectionCode =
++  | 'FILE_MISSING'
+   | 'UNREADABLE_OUTPUT'
+   | 'NOT_A_SUPPORTED_DOCUMENT'
+   | 'LOW_CONFIDENCE_BLURRY'
+@@ -56,7 +57,10 @@ function isFutureDate(value: string, now: Date): boolean {
+  * Pure function: no I/O, easy to unit test. Every failed check adds a human-readable reason
+  * so the user can be told exactly what to fix or retake.
+  */
+-export function verifyExtraction(data: ExtractionResult, now: Date = new Date()): VerificationResult {
++export function verifyExtraction(
++  data: ExtractionResult,
++  now: Date = new Date(),
++): VerificationResult {
+   const reasons: RejectionReason[] = [];
+ 
+   if (data.docType === 'unknown' || data.docType === 'other') {
+@@ -78,7 +82,9 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
+   }
+ 
+   if (NEEDS_INSTITUTION.has(data.docType) && !data.institution.name.trim()) {
+-    reasons.push(reject('MISSING_INSTITUTION', 'The bank / insurer / institution name is not visible.'));
++    reasons.push(
++      reject('MISSING_INSTITUTION', 'The bank / insurer / institution name is not visible.'),
++    );
+   }
+ 
+   if (NEEDS_IDENTIFIER.has(data.docType) && !data.identifierLast4.trim()) {
+@@ -97,7 +103,9 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
+         ),
+       );
+     } else if (isFutureDate(dc.dateOfDeath, now)) {
+-      reasons.push(reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'));
++      reasons.push(
++        reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'),
++      );
+     }
+   }
+ 
+@@ -109,11 +117,19 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
+   return { accepted: reasons.length === 0, reasons };
+ }
+ 
+-export function verifyOutcome(
+-  outcome: ExtractOutcome,
+-  now: Date = new Date(),
+-): VerificationResult {
++export function verifyOutcome(outcome: ExtractOutcome, now: Date = new Date()): VerificationResult {
+   if (!('data' in outcome)) {
++    if (outcome.fileMissing) {
++      return {
++        accepted: false,
++        reasons: [
++          reject(
++            'FILE_MISSING',
++            'This file was never fully uploaded (or has expired). Please remove it and upload the photo again.',
++          ),
++        ],
++      };
++    }
+     return {
+       accepted: false,
+       reasons: [
+diff --git a/backend/test/extract-missing.test.ts b/backend/test/extract-missing.test.ts
+new file mode 100644
+index 0000000..ef80ab9
+--- /dev/null
++++ b/backend/test/extract-missing.test.ts
+@@ -0,0 +1,30 @@
++import type { S3Client } from '@aws-sdk/client-s3';
++import { describe, expect, it } from 'vitest';
++import { setS3Client } from '../src/lib/bedrock';
++import { handler } from '../src/handlers/sfn-extract';
++
++describe('sfn-extract with a missing S3 object', () => {
++  it('returns a fileMissing outcome instead of crashing the pipeline', async () => {
++    process.env.DOCUMENTS_BUCKET = 'test-bucket';
++    setS3Client({
++      send: async () => {
++        const err = new Error('The specified key does not exist.');
++        err.name = 'NoSuchKey';
++        throw err;
++      },
++    } as unknown as S3Client);
++
++    const out = await handler({ caseId: 'c1', docId: 'd1', s3Key: 'cases/c1/d1.jpg' });
++    expect(out.outcome).toMatchObject({ status: 'needs_review', fileMissing: true });
++  });
++
++  it('still throws on unrelated errors so Step Functions can retry', async () => {
++    process.env.DOCUMENTS_BUCKET = 'test-bucket';
++    setS3Client({
++      send: async () => {
++        throw new Error('boom');
++      },
++    } as unknown as S3Client);
++    await expect(handler({ caseId: 'c1', docId: 'd1', s3Key: 'k.jpg' })).rejects.toThrow('boom');
++  });
++});
+diff --git a/backend/test/mask-missing.test.ts b/backend/test/mask-missing.test.ts
+new file mode 100644
+index 0000000..21d145f
+--- /dev/null
++++ b/backend/test/mask-missing.test.ts
+@@ -0,0 +1,11 @@
++import { describe, expect, it } from 'vitest';
++import { deepMask } from '../src/lib/mask';
++import { verifyOutcome } from '../src/lib/verify';
++
++describe('fileMissing flag survives masking', () => {
++  it('keeps the boolean so mask-save records the FILE_MISSING reason', () => {
++    const masked = deepMask({ status: 'needs_review' as const, raw: '', fileMissing: true });
++    expect(masked.fileMissing).toBe(true);
++    expect(verifyOutcome(masked).reasons[0].code).toBe('FILE_MISSING');
++  });
++});
+diff --git a/backend/test/verify.test.ts b/backend/test/verify.test.ts
+index dba7117..5e537a0 100644
+--- a/backend/test/verify.test.ts
++++ b/backend/test/verify.test.ts
+@@ -63,8 +63,10 @@ describe('verifyExtraction', () => {
+   it('rejects incomplete or future-dated death certificates', () => {
+     const dc = { ...base, docType: 'death_certificate' as const };
+     expect(
+-      verifyExtraction({ ...dc, deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' } })
+-        .reasons[0].code,
++      verifyExtraction({
++        ...dc,
++        deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' },
++      }).reasons[0].code,
+     ).toBe('MISSING_DEATH_CERT_FIELDS');
+     expect(
+       verifyExtraction(
+@@ -78,4 +80,10 @@ describe('verifyExtraction', () => {
+     const r = verifyOutcome({ status: 'needs_review', raw: 'garbage' });
+     expect(r.reasons[0].code).toBe('UNREADABLE_OUTPUT');
+   });
++
++  it('rejects a file that is missing from storage with a re-upload message', () => {
++    const r = verifyOutcome({ status: 'needs_review', raw: '', fileMissing: true });
++    expect(r.accepted).toBe(false);
++    expect(r.reasons[0].code).toBe('FILE_MISSING');
++  });
+ });

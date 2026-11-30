@@ -12,23 +12,30 @@ export function maskDigits(input: string): string {
 
 const IFSC_KEYS = new Set(['ifsc', 'payoutIfsc']);
 const IFSC_REGEX = /^[A-Z]{4}0[A-Z0-9]{6}$/i;
-const URL_REGEX = /^https?:\/\//i;
+
+// Identifiers and DynamoDB keys. These are not personal numbers, and masking them
+// corrupts lookups (e.g. a Cognito sub with 6+ digits in a row never matches again).
+const ID_KEYS = new Set([
+  'PK',
+  'SK',
+  'GSI1PK',
+  'GSI1SK',
+  'ownerSub',
+  'caseId',
+  'docId',
+  'assetId',
+  's3Key',
+  'executionId',
+]);
 
 /**
  * Recursively mask all string values in an object or array,
- * preserving numbers (e.g. timestamps, amounts, confidence), booleans, null,
- * and valid 11-character bank IFSC codes on IFSC fields.
+ * preserving numbers, booleans, null, ID/key fields and valid IFSC codes.
  */
 export function deepMask<T = unknown>(value: T, key?: string): T {
   if (typeof value === 'string') {
-    if (key && IFSC_KEYS.has(key) && IFSC_REGEX.test(value)) {
-      return value;
-    }
-    // Signed S3/CloudFront URLs contain date and signature digit runs. Masking them
-    // produces an invalid signature, so leave URLs untouched.
-    if (URL_REGEX.test(value)) {
-      return value;
-    }
+    if (key && ID_KEYS.has(key)) return value;
+    if (key && IFSC_KEYS.has(key) && IFSC_REGEX.test(value)) return value;
     return maskDigits(value) as T;
   }
   if (Array.isArray(value)) {
