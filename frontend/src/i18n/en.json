@@ -136,7 +136,11 @@
     "fix": "Fix",
     "saveFix": "Save changes",
     "continueToMap": "Continue to your map",
-    "empty": "No documents uploaded yet. Go back to scan papers."
+    "empty": "No documents uploaded yet. Go back to scan papers.",
+    "summaryCounts": "{{accepted}} document(s) accepted, {{rejected}} not accepted.",
+    "rejectedHelp": "Documents that were not accepted are marked below with the reason. Please retake or re-upload them.",
+    "rejectedTitle": "Not accepted",
+    "retake": "Retake / upload again"
   },
   "pack": {
     "title": "Claim pack",

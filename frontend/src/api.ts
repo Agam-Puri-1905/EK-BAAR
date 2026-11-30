@@ -51,7 +51,8 @@ export interface DocumentRecord {
   docType: string;
   extracted?: ExtractedDocumentData;
   confidence?: number;
-  status: 'uploaded' | 'read' | 'needs_review' | 'confirmed';
+  status: 'uploaded' | 'read' | 'needs_review' | 'confirmed' | 'rejected';
+  rejectionReasons?: Array<{ code: string; message: string }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -210,7 +211,9 @@ export async function uploadBlobToS3(
     body: blob,
   });
   if (!res.ok) {
-    throw new Error(`Upload failed (${res.status})`);
+    throw new Error(
+      `Upload to storage failed (${res.status}). The upload link was rejected by S3 — redeploy the backend and try again.`,
+    );
   }
 }
 
@@ -230,6 +233,8 @@ export async function pollAnalysis(
     documentCount: number;
     assetCount: number;
     needsReviewCount: number;
+    acceptedCount?: number;
+    rejectedCount?: number;
   };
 }> {
   return apiFetch(`/cases/${caseId}/analyse/${executionId}`);
@@ -311,7 +316,10 @@ export async function synthesizeSpeech(
   });
 }
 
-export async function getEscalation(caseId: string, assetId: string): Promise<{
+export async function getEscalation(
+  caseId: string,
+  assetId: string,
+): Promise<{
   assetId: string;
   status: string;
   stage: string;

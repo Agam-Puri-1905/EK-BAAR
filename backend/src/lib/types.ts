@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi';
 
 export type CaseStatus = 'active' | 'completed' | 'deleted';
 
-export type DocumentStatus = 'uploaded' | 'read' | 'needs_review' | 'confirmed';
+export type DocumentStatus = 'uploaded' | 'read' | 'needs_review' | 'confirmed' | 'rejected';
 
 export type AssetKind =
   | 'bank_deposit'
@@ -79,6 +79,8 @@ export interface DocumentItem {
   docType: string;
   extracted?: Record<string, unknown>;
   confidence?: number;
+  /** Set when status is 'rejected': why the document failed verification. */
+  rejectionReasons?: Array<{ code: string; message: string }>;
   status: DocumentStatus;
   createdAt: string;
   updatedAt: string;

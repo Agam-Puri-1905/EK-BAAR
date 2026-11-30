@@ -93,6 +93,8 @@ export default function Review() {
     }
   };
 
+  const rejectedDocs = documents.filter((d) => d.status === 'rejected');
+
   return (
     <Layout>
       <div className="space-y-5">
@@ -105,6 +107,21 @@ export default function Review() {
             <ListenButton text={t('review.listenSummary', { count: documents.length })} />
           </div>
         </section>
+
+        {!loading && rejectedDocs.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-xl border border-error/40 bg-error/10 p-4 text-sm text-error"
+          >
+            <p className="font-semibold">
+              {t('review.summaryCounts', {
+                accepted: documents.length - rejectedDocs.length,
+                rejected: rejectedDocs.length,
+              })}
+            </p>
+            <p className="mt-1 text-text">{t('review.rejectedHelp')}</p>
+          </div>
+        )}
 
         {error && (
           <div
@@ -131,9 +148,11 @@ export default function Review() {
 
         <div className="space-y-3">
           {documents.map((doc, idx) => {
+            const isRejected = doc.status === 'rejected';
             const isLowConfidence =
-              doc.status === 'needs_review' ||
-              (typeof doc.confidence === 'number' && doc.confidence < 0.6);
+              !isRejected &&
+              (doc.status === 'needs_review' ||
+                (typeof doc.confidence === 'number' && doc.confidence < 0.6));
             const isEditing = editingId === doc.docId;
             const nomineeVal = doc.extracted?.nominee?.printed ?? 'unclear';
             const nomineeLabel =
@@ -148,7 +167,11 @@ export default function Review() {
                 key={doc.docId}
                 style={{ animationDelay: `${idx * 50}ms` }}
                 className={`card-reveal rounded-xl border p-5 shadow-sm ${
-                  isLowConfidence ? 'border-warning bg-warning/10' : 'border-border bg-card-bg'
+                  isRejected
+                    ? 'border-error/50 bg-error/10'
+                    : isLowConfidence
+                      ? 'border-warning bg-warning/10'
+                      : 'border-border bg-card-bg'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -166,6 +189,23 @@ export default function Review() {
                     </span>
                   )}
                 </div>
+
+                {isRejected && (
+                  <div className="mt-2 rounded-lg bg-error/15 px-3 py-2 text-xs text-text">
+                    <p className="font-semibold text-error">{t('review.rejectedTitle')}</p>
+                    <ul className="mt-1 list-disc space-y-1 pl-4">
+                      {(doc.rejectionReasons ?? []).map((r) => (
+                        <li key={r.code}>{r.message}</li>
+                      ))}
+                    </ul>
+                    <Link
+                      to={`/case/${caseId}/upload`}
+                      className="mt-2 inline-block font-medium text-primary underline"
+                    >
+                      {t('review.retake')}
+                    </Link>
+                  </div>
+                )}
 
                 {isLowConfidence && (
                   <p className="mt-2 rounded-lg bg-warning/20 px-3 py-2 text-xs font-medium text-text">
@@ -198,7 +238,7 @@ export default function Review() {
                 </dl>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {doc.status !== 'confirmed' && (
+                  {doc.status !== 'confirmed' && !isRejected && (
                     <button
                       type="button"
                       disabled={savingId === doc.docId}
@@ -208,13 +248,15 @@ export default function Review() {
                       {t('review.looksRight')}
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => openEditor(doc)}
-                    className="min-h-[44px] rounded-lg border border-border bg-white px-4 text-sm font-medium text-text transition-transform duration-100 active:scale-[0.97]"
-                  >
-                    {isEditing ? t('common.cancel') : t('review.fix')}
-                  </button>
+                  {!isRejected && (
+                    <button
+                      type="button"
+                      onClick={() => openEditor(doc)}
+                      className="min-h-[44px] rounded-lg border border-border bg-white px-4 text-sm font-medium text-text transition-transform duration-100 active:scale-[0.97]"
+                    >
+                      {isEditing ? t('common.cancel') : t('review.fix')}
+                    </button>
+                  )}
                 </div>
 
                 <div
