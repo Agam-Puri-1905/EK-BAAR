@@ -44,6 +44,7 @@ describe('bedrock document extraction and fixtures', () => {
     expect(prompt).toContain('last 4 digits');
     expect(prompt).toContain('0.6');
     expect(prompt).toContain('unknown');
+    expect(prompt).toContain('one short, evidence-based reason');
   });
 
   it.each(FIXTURE_PAIRS)(

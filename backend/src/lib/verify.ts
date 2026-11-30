@@ -8,7 +8,8 @@ export type RejectionCode =
   | 'MISSING_IDENTIFIER'
   | 'MISSING_DEATH_CERT_FIELDS'
   | 'DATE_IN_FUTURE'
-  | 'DUPLICATE_DOCUMENT';
+  | 'DUPLICATE_DOCUMENT'
+  | 'MODEL_REVIEW_NOTE';
 
 export interface RejectionReason {
   code: RejectionCode;
@@ -98,6 +99,11 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
     } else if (isFutureDate(dc.dateOfDeath, now)) {
       reasons.push(reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'));
     }
+  }
+
+  const modelNote = data.notes.trim();
+  if (reasons.length > 0 && modelNote) {
+    reasons.push(reject('MODEL_REVIEW_NOTE', modelNote));
   }
 
   return { accepted: reasons.length === 0, reasons };

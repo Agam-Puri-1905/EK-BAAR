@@ -29,6 +29,23 @@ describe('verifyExtraction', () => {
     expect(r.reasons.map((x) => x.code)).toContain('LOW_CONFIDENCE_BLURRY');
   });
 
+  it('includes Bedrock notes as supplemental reasoning only when a document is rejected', () => {
+    const rejected = verifyExtraction({
+      ...base,
+      confidence: 0.3,
+      notes: 'The account number is cut off.',
+    });
+    expect(rejected.reasons.at(-1)).toEqual({
+      code: 'MODEL_REVIEW_NOTE',
+      message: 'The account number is cut off.',
+    });
+
+    expect(verifyExtraction({ ...base, notes: 'Some text is faint.' })).toEqual({
+      accepted: true,
+      reasons: [],
+    });
+  });
+
   it('rejects unsupported documents', () => {
     const r = verifyExtraction({ ...base, docType: 'unknown' });
     expect(r.reasons.map((x) => x.code)).toContain('NOT_A_SUPPORTED_DOCUMENT');

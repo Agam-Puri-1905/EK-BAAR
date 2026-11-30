@@ -194,9 +194,15 @@ export default function Review() {
                   <div className="mt-2 rounded-lg bg-error/15 px-3 py-2 text-xs text-text">
                     <p className="font-semibold text-error">{t('review.rejectedTitle')}</p>
                     <ul className="mt-1 list-disc space-y-1 pl-4">
-                      {(doc.rejectionReasons ?? []).map((r) => (
-                        <li key={r.code}>{r.message}</li>
-                      ))}
+                      {(doc.rejectionReasons ?? []).map((r) => {
+                        const message =
+                          r.code === 'MODEL_REVIEW_NOTE'
+                            ? `${t('review.aiObservation')} ${r.message}`
+                            : t(`review.rejectionReasons.${r.code}`, {
+                                defaultValue: r.message,
+                              });
+                        return <li key={r.code}>{message}</li>;
+                      })}
                     </ul>
                     <Link
                       to={`/case/${caseId}/upload`}
