@@ -125,6 +125,8 @@ export const handler = async (event: AuthedApiEvent) => {
         executionId,
         status,
         ...(summary ? { summary } : {}),
+        ...(status === 'failed' && desc.error ? { error: desc.error } : {}),
+        ...(status === 'failed' && desc.cause ? { cause: desc.cause } : {}),
       });
     }
 

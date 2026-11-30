@@ -21,7 +21,19 @@ export const handler = async (event: ExtractDocumentInput): Promise<ExtractDocum
     throw new Error('DOCUMENTS_BUCKET is not configured');
   }
 
-  const outcome = await extractDocumentFromS3(bucket, event.s3Key);
+  let outcome: ExtractOutcome;
+  try {
+    outcome = await extractDocumentFromS3(bucket, event.s3Key);
+  } catch (err) {
+    const name = err instanceof Error ? err.name : '';
+    if (name === 'NoSuchKey' || name === 'NotFound') {
+      // The upload never completed (or the 24h lifecycle deleted it). Don't fail the whole
+      // pipeline for every other document; flag just this one so the user can re-upload it.
+      outcome = { status: 'needs_review', raw: '', fileMissing: true };
+    } else {
+      throw err;
+    }
+  }
 
   console.log(
     JSON.stringify({

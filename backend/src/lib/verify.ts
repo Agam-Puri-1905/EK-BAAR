@@ -1,6 +1,7 @@
 import type { ExtractOutcome, ExtractionResult } from './bedrock';
 
 export type RejectionCode =
+  | 'FILE_MISSING'
   | 'UNREADABLE_OUTPUT'
   | 'NOT_A_SUPPORTED_DOCUMENT'
   | 'LOW_CONFIDENCE_BLURRY'
@@ -56,7 +57,10 @@ function isFutureDate(value: string, now: Date): boolean {
  * Pure function: no I/O, easy to unit test. Every failed check adds a human-readable reason
  * so the user can be told exactly what to fix or retake.
  */
-export function verifyExtraction(data: ExtractionResult, now: Date = new Date()): VerificationResult {
+export function verifyExtraction(
+  data: ExtractionResult,
+  now: Date = new Date(),
+): VerificationResult {
   const reasons: RejectionReason[] = [];
 
   if (data.docType === 'unknown' || data.docType === 'other') {
@@ -78,7 +82,9 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
   }
 
   if (NEEDS_INSTITUTION.has(data.docType) && !data.institution.name.trim()) {
-    reasons.push(reject('MISSING_INSTITUTION', 'The bank / insurer / institution name is not visible.'));
+    reasons.push(
+      reject('MISSING_INSTITUTION', 'The bank / insurer / institution name is not visible.'),
+    );
   }
 
   if (NEEDS_IDENTIFIER.has(data.docType) && !data.identifierLast4.trim()) {
@@ -97,7 +103,9 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
         ),
       );
     } else if (isFutureDate(dc.dateOfDeath, now)) {
-      reasons.push(reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'));
+      reasons.push(
+        reject('DATE_IN_FUTURE', 'The date of death on the certificate is in the future.'),
+      );
     }
   }
 
@@ -109,11 +117,19 @@ export function verifyExtraction(data: ExtractionResult, now: Date = new Date())
   return { accepted: reasons.length === 0, reasons };
 }
 
-export function verifyOutcome(
-  outcome: ExtractOutcome,
-  now: Date = new Date(),
-): VerificationResult {
+export function verifyOutcome(outcome: ExtractOutcome, now: Date = new Date()): VerificationResult {
   if (!('data' in outcome)) {
+    if (outcome.fileMissing) {
+      return {
+        accepted: false,
+        reasons: [
+          reject(
+            'FILE_MISSING',
+            'This file was never fully uploaded (or has expired). Please remove it and upload the photo again.',
+          ),
+        ],
+      };
+    }
     return {
       accepted: false,
       reasons: [

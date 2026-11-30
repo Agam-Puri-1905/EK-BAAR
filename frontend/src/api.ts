@@ -211,9 +211,10 @@ export async function uploadBlobToS3(
     body: blob,
   });
   if (!res.ok) {
-    throw new Error(
-      `Upload to storage failed (${res.status}). The upload link was rejected by S3 — redeploy the backend and try again.`,
-    );
+    const body = await res.text().catch(() => '');
+    const code = body.match(/<Code>(.*?)<\/Code>/)?.[1] ?? 'Unknown';
+    const msg = body.match(/<Message>(.*?)<\/Message>/)?.[1] ?? '';
+    throw new Error(`Upload failed (${res.status}) ${code}: ${msg}`);
   }
 }
 
@@ -229,6 +230,8 @@ export async function pollAnalysis(
 ): Promise<{
   executionId: string;
   status: 'running' | 'done' | 'failed';
+  error?: string;
+  cause?: string;
   summary?: {
     documentCount: number;
     assetCount: number;

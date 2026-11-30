@@ -142,6 +142,7 @@
     "rejectedTitle": "Not accepted",
     "aiObservation": "AI observation (please check):",
     "rejectionReasons": {
+      "FILE_MISSING": "This file was never fully uploaded (or has expired). Please remove it and upload the photo again.",
       "UNREADABLE_OUTPUT": "We could not read this file. Please retake the photo or upload a clearer copy.",
       "NOT_A_SUPPORTED_DOCUMENT": "This does not look like a supported financial or identity document, such as a passbook, policy, EPF slip, or death certificate.",
       "LOW_CONFIDENCE_BLURRY": "The photo is too blurry, cut off, or dark to read reliably. Retake it in good light with all four corners visible.",

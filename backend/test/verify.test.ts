@@ -63,8 +63,10 @@ describe('verifyExtraction', () => {
   it('rejects incomplete or future-dated death certificates', () => {
     const dc = { ...base, docType: 'death_certificate' as const };
     expect(
-      verifyExtraction({ ...dc, deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' } })
-        .reasons[0].code,
+      verifyExtraction({
+        ...dc,
+        deathCertificate: { name: '', dateOfDeath: '', registrationNo: '' },
+      }).reasons[0].code,
     ).toBe('MISSING_DEATH_CERT_FIELDS');
     expect(
       verifyExtraction(
@@ -77,5 +79,11 @@ describe('verifyExtraction', () => {
   it('rejects unparseable model output', () => {
     const r = verifyOutcome({ status: 'needs_review', raw: 'garbage' });
     expect(r.reasons[0].code).toBe('UNREADABLE_OUTPUT');
+  });
+
+  it('rejects a file that is missing from storage with a re-upload message', () => {
+    const r = verifyOutcome({ status: 'needs_review', raw: '', fileMissing: true });
+    expect(r.accepted).toBe(false);
+    expect(r.reasons[0].code).toBe('FILE_MISSING');
   });
 });

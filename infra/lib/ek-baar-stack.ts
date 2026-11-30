@@ -204,7 +204,7 @@ export class EkBaarStack extends cdk.Stack {
       'sfn-extract.ts',
       {
         DOCUMENTS_BUCKET: this.uploadsBucket.bucketName,
-        BEDROCK_MODEL_ID: 'amazon.nova-lite-v1:0',
+        BEDROCK_MODEL_ID: 'apac.amazon.nova-lite-v1:0',
       },
       60,
     );
@@ -341,6 +341,7 @@ export class EkBaarStack extends cdk.Stack {
       bundling: {
         minify: true,
         sourceMap: true,
+        forceDockerBundling: false,
       },
     });
     this.table.grantReadWriteData(timerEscalateFn);
