@@ -10,14 +10,14 @@
       "dispute": false
     },
     "documents": [
-      "Death certificate of deceased joint holder (original + photocopy)",
-      "Survivor's ID proof (Aadhaar/PAN/Passport)",
-      "Survivor's request / claim letter with passbook"
+      "Claim form, as given in Annex I-A, duly signed by the nominee(s)/ survivor(s)",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the nominee/ survivor towards verifying her/ his identity and address"
     ],
     "form": "rbi-standard-claim-form-survivor",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "TODO: verify survivorship clause in RBI/2025-26/82",
-    "quote": "TODO: verify exact text"
+    "clause": "Paragraph 8",
+    "quote": "A deposit account where a depositor had made nomination in terms of the provisions of the Banking Regulation Act, 1949 or where the account was opened with survivorship clause, the payment of the outstanding balance upon the death of the depositor(s) to the nominee(s)/ survivor(s) shall be considered a valid discharge of a bank’s liability, provided: (i) the bank has exercised due care and caution in establishing the identity of the nominee(s)/ survivor(s) and the deceased status of the account holder(s) by obtaining appropriate documentary evidence (physical or equivalent e-document); (ii) there is no order from the competent court in the knowledge of the bank, as on the date of settlement/ payment, restraining the nominee(s)/ survivor(s) from receiving or the bank from making the payment from the account of the deceased depositor(s); and (iii) it has been made clear in writing to the nominee(s)/ survivor(s) that they would be receiving the payment from the bank as a trustee of the legal heirs of the deceased depositor(s), i.e., such payment to them shall not affect the right or claim which any person may have against the nominee(s)/ survivor(s) to the extent of the payment made to them."
   },
   {
     "id": "bank.nominee.standard",
@@ -30,16 +30,14 @@
       "dispute": false
     },
     "documents": [
-      "Death certificate (original + photocopy)",
-      "Nominee's ID proof (Aadhaar/PAN/Passport)",
-      "Nominee's photograph",
-      "Bank's claim form (or RBI standard claim form)",
-      "Cancelled cheque / passbook copy of nominee's account"
+      "Claim form, as given in Annex I-A, duly signed by the nominee(s)/ survivor(s)",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the nominee/ survivor towards verifying her/ his identity and address"
     ],
     "form": "rbi-standard-claim-form-nominee",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "Para 4.1",
-    "quote": "In the case of a deceased depositor where nomination is in force, the bank shall settle the claim of the nominee."
+    "clause": "Paragraph 9",
+    "quote": "Payment made to the nominee(s)/ survivor(s), subject to the foregoing conditions, shall constitute a full and valid discharge of a bank's liability. Therefore, in such cases, while making payment to the nominee(s)/ survivor(s) of the deceased depositor(s), the bank shall not insist on production of legal documents such as Succession Certificate, Letter of Administration, Probate of Will, etc., or seek any bond of indemnity/ surety from the nominee(s)/ survivor(s)/ third-party, irrespective of the amount standing to the credit of the deceased account holder(s)."
   },
   {
     "id": "bank.simplified.documents",
@@ -53,17 +51,17 @@
       "dispute": false
     },
     "documents": [
-      "Death certificate (original + photocopy)",
-      "Claimant's ID proof (Aadhaar/PAN/Passport)",
-      "Claimant's photograph",
-      "Indemnity bond (bank's format or RBI standard)",
-      "Affidavit by claimant (on stamp paper)",
-      "Letter of disclaimer from other legal heirs (if applicable)"
+      "Claim form, as given in Annex I-B, duly filled in and signed by the claimant(s) other than those who have signed the letter of disclaimer/ no objection",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the claimant(s) towards verifying his/ her identity and address",
+      "Bond of indemnity, as given in Annex I-C, signed by the claimant(s)",
+      "Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable",
+      "Legal Heir Certificate issued by a competent authority; OR Declaration, as given in Annex I-E, regarding the legal heir(s) of the deceased depositor(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank"
     ],
     "form": "rbi-standard-claim-form-simplified",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "Para 5.2",
-    "quote": "For claims up to the threshold amount, where there is no nomination and no dispute among the legal heirs, the bank shall follow the simplified procedure."
+    "clause": "Paragraph 7(h) and Paragraph 10(a)",
+    "quote": "The bank shall settle the claim up to the threshold limit based on Claim form, as given in Annex I-B, duly filled in and signed by the claimant(s) other than those who have signed the letter of disclaimer/ no objection; Death certificate of the deceased depositor(s); Officially Valid Document of the claimant(s) towards verifying his/ her identity and address; Bond of indemnity, as given in Annex I-C, signed by the claimant(s); Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable; and Legal Heir Certificate issued by a competent authority; OR Declaration, as given in Annex I-E, regarding the legal heir(s) of the deceased depositor(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank."
   },
   {
     "id": "bank.simplified.cooperative",
@@ -77,17 +75,17 @@
       "dispute": false
     },
     "documents": [
-      "Death certificate (original + photocopy)",
-      "Claimant's ID proof (Aadhaar/PAN/Passport)",
-      "Claimant's photograph",
-      "Indemnity bond (bank's format or RBI standard)",
-      "Affidavit by claimant (on stamp paper)",
-      "Letter of disclaimer from other legal heirs (if applicable)"
+      "Claim form, as given in Annex I-B, duly filled in and signed by the claimant(s) other than those who have signed the letter of disclaimer/ no objection",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the claimant(s) towards verifying his/ her identity and address",
+      "Bond of indemnity, as given in Annex I-C, signed by the claimant(s)",
+      "Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable",
+      "Legal Heir Certificate issued by a competent authority; OR Declaration, as given in Annex I-E, regarding the legal heir(s) of the deceased depositor(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank"
     ],
     "form": "rbi-standard-claim-form-simplified",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "TODO: verify cooperative bank threshold clause in RBI/2025-26/82",
-    "quote": "TODO: verify exact text"
+    "clause": "Paragraph 7(h) and Paragraph 10(a)",
+    "quote": "‘Threshold limit’ means ₹5 lakh in case of a co-operative bank and ₹15 lakh in case of any other bank or such higher limit as may be fixed by the bank including a co-operative bank."
   },
   {
     "id": "bank.legal_help.required",
@@ -97,13 +95,14 @@
       "willOrDisputeOrAboveThreshold": true
     },
     "documents": [
-      "Death certificate (original + photocopy)",
-      "Probate of Will, Letters of Administration, or Succession Certificate from a competent court",
+      "Death certificate of the deceased depositor(s)",
+      "Probate of Will, Letters of Administration, or Succession Certificate from a competent court, as applicable",
+      "Officially Valid Document of the claimant(s) towards verifying his/ her identity and address",
       "Contact District Legal Services Authority (DLSA) for free legal aid if needed"
     ],
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "TODO: verify legal representation clause in RBI/2025-26/82",
-    "quote": "TODO: verify exact text"
+    "clause": "Paragraph 11(a) and Paragraph 11(b)",
+    "quote": "In case of contesting claims or dispute amongst the legal heir(s) and/ or the beneficiaries named in the Will of the deceased depositor, the bank shall settle claims on the basis of Probate of Will or Letter of Administration or Succession Certificate or Court order/ decree, as applicable, and the documents mentioned at clauses 10(a)(i) to (iii) above."
   },
   {
     "id": "fixed_deposit.nominee.standard",
@@ -116,14 +115,14 @@
     },
     "documents": [
       "Original Fixed Deposit receipt",
-      "Death certificate (original + photocopy)",
-      "Nominee's ID proof (Aadhaar/PAN/Passport)",
-      "Bank's claim form (or RBI standard claim form)"
+      "Claim form, as given in Annex I-A, duly signed by the nominee(s)/ survivor(s)",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the nominee/ survivor towards verifying her/ his identity and address"
     ],
     "form": "rbi-standard-claim-form-nominee",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "Para 4.1",
-    "quote": "In the case of a deceased depositor where nomination is in force, the bank shall settle the claim of the nominee."
+    "clause": "Paragraph 9",
+    "quote": "Payment made to the nominee(s)/ survivor(s), subject to the foregoing conditions, shall constitute a full and valid discharge of a bank's liability. Therefore, in such cases, while making payment to the nominee(s)/ survivor(s) of the deceased depositor(s), the bank shall not insist on production of legal documents such as Succession Certificate, Letter of Administration, Probate of Will, etc., or seek any bond of indemnity/ surety from the nominee(s)/ survivor(s)/ third-party, irrespective of the amount standing to the credit of the deceased account holder(s)."
   },
   {
     "id": "fixed_deposit.simplified.documents",
@@ -137,14 +136,17 @@
     },
     "documents": [
       "Original Fixed Deposit receipt",
-      "Death certificate (original + photocopy)",
-      "Claimant's ID proof (Aadhaar/PAN/Passport)",
-      "Indemnity bond and letter of disclaimer from other legal heirs (if applicable)"
+      "Claim form, as given in Annex I-B, duly filled in and signed by the claimant(s) other than those who have signed the letter of disclaimer/ no objection",
+      "Death certificate of the deceased depositor(s)",
+      "Officially Valid Document of the claimant(s) towards verifying his/ her identity and address",
+      "Bond of indemnity, as given in Annex I-C, signed by the claimant(s)",
+      "Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable",
+      "Legal Heir Certificate issued by a competent authority; OR Declaration, as given in Annex I-E, regarding the legal heir(s) of the deceased depositor(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank"
     ],
     "form": "rbi-standard-claim-form-simplified",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "Para 5.2",
-    "quote": "For claims up to the threshold amount, where there is no nomination and no dispute among the legal heirs, the bank shall follow the simplified procedure."
+    "clause": "Paragraph 10(a)",
+    "quote": "The bank shall settle the claim up to the threshold limit based on Claim form, as given in Annex I-B, duly filled in and signed by the claimant(s) other than those who have signed the letter of disclaimer/ no objection; Death certificate of the deceased depositor(s); Officially Valid Document of the claimant(s) towards verifying his/ her identity and address; Bond of indemnity, as given in Annex I-C, signed by the claimant(s); Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable; and Legal Heir Certificate issued by a competent authority; OR Declaration, as given in Annex I-E, regarding the legal heir(s) of the deceased depositor(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank."
   },
   {
     "id": "locker.nominee.standard",
@@ -156,13 +158,34 @@
       "dispute": false
     },
     "documents": [
-      "Death certificate (original + photocopy)",
-      "Nominee's ID proof (Aadhaar/PAN/Passport)",
-      "Locker key and locker access claim form"
+      "Claim form, as given in Annex I-A, duly signed by the nominee(s)/ survivor(s)",
+      "Death certificate of the safe deposit locker hirer(s)",
+      "Officially Valid Document of the nominee/ survivor towards verifying her/ his identity and address"
     ],
     "form": "rbi-standard-locker-claim-form",
     "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
-    "clause": "TODO: verify safe deposit locker clause in RBI/2025-26/82",
-    "quote": "TODO: verify exact text"
+    "clause": "Paragraph 16(a) and Paragraph 18",
+    "quote": "If a sole locker hirer nominates an individual(s) to receive the contents in the locker in case of her/ his death, a bank shall give access of the locker to such nominee(s) with liberty to remove the contents of the locker."
+  },
+  {
+    "id": "locker.simplified.documents",
+    "kind": "locker",
+    "route": "simplified_no_nominee",
+    "when": {
+      "nominee": "not_registered",
+      "will": false,
+      "dispute": false
+    },
+    "documents": [
+      "Claim form, as given in Annex I-B, duly filled and signed by the claimant legal heir(s)",
+      "Death certificate of the safe deposit locker hirer(s)",
+      "Officially Valid Document of the claimant(s) towards verifying her/ his identity and address",
+      "Letter of disclaimer/ no objection, as given in Annex I-D, from non-claimant legal heir(s), if applicable",
+      "Legal Heir Certificate issued by a competent authority or Affidavit, as given in Annex I-E, sworn before a Notary Public/ Judge/ Judicial Magistrate regarding the legal heir(s) of the deceased locker hirer(s) by an independent person who is well known to the family of the deceased, is not a party to the claim and is acceptable to the bank"
+    ],
+    "form": "rbi-standard-locker-claim-form-simplified",
+    "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901",
+    "clause": "Paragraph 23(b)",
+    "quote": "In cases falling under the simplified procedure, the bank shall obtain the following documents to settle the claim without obtaining any legal documents such as Succession Certificate, Letter of Administration, Court order, etc."
   }
 ]

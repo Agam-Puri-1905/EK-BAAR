@@ -223,9 +223,11 @@ function determineBankRoute(asset: AssetRuleInput): RouteDecision {
   const simplifiedRuleId =
     asset.kind === 'fixed_deposit'
       ? 'fixed_deposit.simplified.documents'
-      : coop
-        ? 'bank.simplified.cooperative'
-        : 'bank.simplified.documents';
+      : asset.kind === 'locker'
+        ? 'locker.simplified.documents'
+        : coop
+          ? 'bank.simplified.cooperative'
+          : 'bank.simplified.documents';
   const rule = findRule(simplifiedRuleId);
 
   return {

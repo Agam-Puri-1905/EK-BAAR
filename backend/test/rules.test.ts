@@ -68,6 +68,17 @@ describe('determineRoute — bank deposit decision order', () => {
     expect(decision.rules[0].source_url).toContain('rbi.org.in');
   });
 
+  it('routes a locker without a nominee to the locker simplified checklist', () => {
+    const decision = determineRoute({
+      kind: 'locker',
+      institution: 'Sahyadri Specimen Bank',
+      nomineeStatus: 'not_registered',
+    });
+
+    expect(decision.route).toBe('simplified_no_nominee');
+    expect(decision.ruleIds).toEqual(['locker.simplified.documents']);
+  });
+
   it('2. routes registered nominee account to standard nominee path', () => {
     const decision = determineRoute({
       kind: 'bank_deposit',
@@ -179,7 +190,7 @@ describe('determineRoute — EPF, insurance, and household assets', () => {
     });
     expect(decision.route).toBe('nominee');
     expect(decision.ruleIds).toEqual(['epf.death.composite']);
-    expect(decision.rules[0].source_url).toContain('epfindia.gov.in');
+    expect(new URL(decision.rules[0].source_url).hostname.endsWith('.gov.in')).toBe(true);
   });
 
   it('routes life insurance and household kinds to their sourced rules', () => {

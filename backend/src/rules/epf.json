@@ -10,13 +10,14 @@
     "documents": [
       "Composite Claim Form in Death Cases (Form 20 for PF, Form 10-D for EPS pension, Form 5-IF for EDLI insurance)",
       "Death certificate of the member",
-      "Aadhaar and identity proof of claimant/nominee",
-      "Cancelled cheque or bank passbook copy of claimant's account (and pension account)",
-      "Guardianship certificate (if claimant/nominee is a minor)"
+      "Joint photograph of all the claimants",
+      "Date of birth certificate of children claiming pension",
+      "Scheme Certificate (if applicable)",
+      "Cancelled cheque or attested copy of the first page of the bank passbook for verification of bank accounts"
     ],
     "form": "epfo-composite-claim-death",
-    "source_url": "https://www.epfindia.gov.in/site_docs/PDFs/Downloads_PDFs/Form_CCF_death.pdf",
-    "clause": "Composite Claim Form (Death Cases)",
-    "quote": "TODO: verify exact text"
+    "source_url": "https://cdnbbsr.s3waas.gov.in/s310c66082c124f8afe3df4886f5e516e0/uploads/2025/01/202501222052965138.pdf",
+    "clause": "Enclosures, Composite Claim Form in Death Cases (Form 20 / Form 10-D / Form 5-IF)",
+    "quote": "Enclosures: i) Death Certificate ii) Joint photograph of all the claimants iii) Date of Birth certificate of children claiming pension iv) Scheme Certificate (if applicable) v) For verification of bank accounts, a copy of cancelled cheque or attested copy of first page of bank Pass Book."
   }
 ]
