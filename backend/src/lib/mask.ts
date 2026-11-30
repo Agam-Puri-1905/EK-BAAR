@@ -35,6 +35,8 @@ const ID_KEYS = new Set([
 export function deepMask<T = unknown>(value: T, key?: string): T {
   if (typeof value === 'string') {
     if (key && ID_KEYS.has(key)) return value;
+    // Signed URLs contain date/signature digit runs that must stay intact.
+    if (/^https?:\/\/\S+$/.test(value)) return value;
     if (key && IFSC_KEYS.has(key) && IFSC_REGEX.test(value)) return value;
     return maskDigits(value) as T;
   }
